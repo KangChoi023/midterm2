@@ -261,6 +261,7 @@ cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 255), 6)
 - **construction-ppe** → 12 클래스 / **우리** → 3 클래스 (person · helmet · head)
 - **표** → `{5: 0, 0: 1, 6: 2}` — 5 Person → 0, 0 helmet → 1, 6 no_helmet → 2
 - **예** → `6 0.50 0.30 0.04 0.05` → `2 0.50 0.30 0.04 0.05`, `2 … (vest)` → 버림
+- **파일 하나** → 13번 사진 라벨 16줄 중 사람 2 · 안전모 1 · 맨머리 1 = **4줄 남기고 12줄 버림** (`(4, 12)`)
 - ⚠ 번호를 안 바꾸면 모델이 helmet 을 person 으로 배운다 (0 ↔ 1)
 
 #### 사진 줄여도 라벨은 그대로
@@ -309,6 +310,10 @@ def remap_line(line):
 <<CODE 3-c1 | 리매핑 표 PPE_TO_OURS>>
 
 <<CODE 3-c2 | remap_line 완성 — 표의 값 · in 연산자 채우기 (빈칸 3)>>
+
+<<CODE 3-c4 | remap.py — remap_label_file 만들기 (직접 구현 3-1: 줄마다 리매핑 · 버린 줄 세기)>>
+
+<<CODE 3-c3 | remap_label_file 사용 예 — 4줄 남기고 12줄 버림>>
 
 #### 개념 2 · 사진 줄이기 (라벨은 복사만)
 긴 변 2048 → 640 으로 줄이면 학습이 빨라진다. 라벨은 비율이므로 txt 를 그대로 복사한다 — 같은 `0 0.429430 0.195190 0.139940 0.162970`.
@@ -512,6 +517,10 @@ train, val, test = files[:n_train], files[n_train:n_train + n_val], files[n_trai
 <<CODE 5-c1 | 30장을 seed 로 섞어 21 · 6 · 3 으로 나누기 — 빈칸 5>>
 
 <<CODE 5-c2 | 현장 프레임을 helmet3 에 합치고 data.yaml 만들기>>
+
+<<CODE 5-c4 | data_report.py — 분포 리포트 만들기 (직접 구현 5-1)>>
+
+<<CODE 5-c3 | data_report 사용 예 — helmet3 train 라벨>>
 
 #### 개념 2 · 분포 리포트와 오류 라벨
 `data_report` 는 라벨을 읽어 클래스별 상자 수 · 작은 상자 비율 · 빈 라벨 · 오류를 센다. head(634) 가 가장 적은 것이 눈에 보이므로 7교시에서 head 의 정확도를 따로 본다.
@@ -720,8 +729,16 @@ epoch 마다 loss 와 정확도가 한 줄씩 기록된다. loss 는 내려가�
 
 <<CODE 7-c1 | results.csv 에서 가장 좋은 epoch 찾기 — 빈칸 7>>
 
+<<CODE 7-c3 | pick_model.py — best.pt 를 버전 이름으로 복사 (직접 구현 7-1)>>
+
+<<CODE 7-c2 | pick_model 사용 예 — helmet_v0.2.pt>>
+
 #### 개념 2 · best.pt 를 버전 이름으로 저장하고 v0.2 만들기
-`pick_model` 은 결과 폴더의 `best.pt` 를 `models/helmet_v0.2.pt` 로 복사한다. 그다음 `config.yaml` 의 `model_path` 만 바꾸면 Day 1 의 영상 루프가 그대로 안전모를 찾는다.
+`pick_model` 은 결과 폴더의 `best.pt` 를 `models/helmet_v0.2.pt` 로 복사한다. 그다음 `config.yaml` 의 `model_path` 만 바꾸면 Day 1 의 영상 루프가 그대로 안전모를 찾는다. 그리기(`draw.py`)는 v0.2 에서 클래스별 색으로 바뀐다.
+
+<<CODE 7-c4 | draw.py v0.2 — 클래스별 색으로 그리기>>
+
+<<CODE 7-c5 | v0.2 실행 — config.yaml 의 model_path 만 바꿔 영상 만들기>>
 
 #### 한 번에 정리
 - `results.csv` — loss ↓, mAP ↑, train 만 좋아지면 과적합
