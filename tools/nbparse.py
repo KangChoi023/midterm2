@@ -285,9 +285,10 @@ def _run_blocks(outs, num, check_src):
 
 def _chunks(src):
     """마크다운 셀을 머리글(#…) 줄마다 잘라 [(머리글 줄 또는 '', 본문)]"""
-    out, head, buf = [], '', []
+    out, head, buf, fence = [], '', [], False
     for line in src.split('\n'):
-        if re.match(r'^#{1,4}\s', line):
+        if line.lstrip().startswith('```'): fence = not fence       # 코드 상자 안의 '# 주석' 은 머리글이 아니다
+        if not fence and re.match(r'^#{1,4}\s', line):
             if head or any(x.strip() for x in buf): out.append((head, '\n'.join(buf)))
             head, buf = line.strip(), []
         else: buf.append(line)
