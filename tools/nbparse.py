@@ -72,7 +72,7 @@ def _text(h):
 
 LESSON_RE = re.compile(r'^#{1,2}\s*(\d+)\s*교시\s*[·:—–-]?\s*(.*?)\s*(?:\(\d{1,2}:\d{2}\s*[–~-]\s*\d{1,2}:\d{2}\))?\s*$')
 TOPIC_RE = re.compile(r'^###\s+(.*)$')
-FILL_RE = re.compile(r'^####\s*✏️?\s*(.*)$')
+FILL_RE = re.compile(r'^(?:####|##)\s*✏️?\s*(.*)$')     # YE 는 '## ✏️ 빈칸 채우기 N' (교시 제목이 아니다)
 
 def _src(c):
     s = c.get('source', '')
@@ -169,7 +169,7 @@ def _cell_outputs(path):
     return _OUTS[key]
 
 # ---- QP 노트북: "✍️ 직접 구현 N-M" 셀 (TODO 칸) · 💡 힌트 셀 · 🔒 잠긴 정답 ----
-# 정답이 강사 잠금 코드로 잠겨 있어, 풀이는 notes/qp_solutions.qp<N>.json 에 직접 쓴다 (assert 로 실행해 확인한 것):
+# 정답이 강사 잠금 코드로 잠겨 있어, 풀이는 notes/qp_solutions.qp<N>.json (YE 는 .ye<N>.json) 에 직접 쓴다 (assert 로 실행해 확인한 것):
 #   {"1-1": ["n_params = …", "fp32_mb = …"], …}  — TODO 줄 순서대로 하나씩 바꿔 끼운다 (여러 줄은 \n,
 #   들여쓰기는 TODO 줄을 따른다). "# TODO …" 주석 줄 바로 다음의 pass 줄은 지운다.
 QP_TODO_RE = re.compile(r'^#\s*✍️\s*(?:직접 구현\s*(\d+-\d+)|과제\s*(\d+))')
@@ -194,9 +194,9 @@ QP_HINT = re.compile(r'^#@title\s*💡\s*힌트')
 _SOLS = {}
 
 def qp_solutions(path):
-    m = re.search(r'(QP)-day(\d+)', path.replace('\\', '/'))
+    m = re.search(r'(QP|YE)-day(\d+)', path.replace('\\', '/'))
     if not m: return {}
-    key = 'qp' + m.group(2)
+    key = m.group(1).lower() + m.group(2)
     if key not in _SOLS:
         import os
         f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'notes', f'qp_solutions.{key}.json')
@@ -303,7 +303,7 @@ def parse_ipynb(path):
           'checks': [], 'solved': None, 'qp_q': {}, 'qp_hint': []}    # checks: 빈칸 뒤 · 정답 앞에 온 검증 셀 / solved: 방금 넣은 정답 (번호, 토픽, 위치)
     outs = _cell_outputs(path)
     sols = qp_solutions(path)
-    is_qp = bool(re.search(r'QP-day\d+', path.replace('\\', '/')))
+    is_qp = bool(re.search(r'(?:QP|YE)-day\d+', path.replace('\\', '/')))
 
     def insert_after(t, k, blocks):
         """토픽 t 의 블록 k 바로 뒤에 blocks 를 넣고 md 의 [[BLOCK]] 순서도 맞춘다"""
@@ -344,7 +344,12 @@ def parse_ipynb(path):
                     if re.sub(r'(?m)^\s*(---+)?\s*$', '', body).strip(): new_topic('들어가며', body)
                     continue
                 if st['cur'] is None: continue                  # 1교시 앞(사용법·자료 목록)은 건너뛴다
-                if head and re.match(r'^#{1,2}\s', head): st['cur'] = st['topic'] = st['fill'] = None; continue   # 교시가 아닌 큰 제목
+                dm = re.match(r'^##\s*✍️\s*(?:직접 구현\s*(\d+-\d+))', head or '')
+                if dm:                                          # YE: '## ✍️ 직접 구현 N-M — …' → 문제 문장 + 다음 코드 셀이 TODO
+                    new_topic(re.sub(r'^#+\s*✍️\s*', '', head).strip(), '')
+                    st['qp_q'][dm.group(1)] = re.split(r'\n\s*#{3,}', body)[0].strip(); st['qp_next'] = dm.group(1); continue
+                fm0 = FILL_RE.match(head) if head else None
+                if head and re.match(r'^#{1,2}\s', head) and not (fm0 and re.search(r'빈칸|괄호|과제', fm0.group(1))): st['cur'] = st['topic'] = st['fill'] = None; continue   # 교시가 아닌 큰 제목
                 fm = FILL_RE.match(head) if head else None
                 if fm and re.search(r'빈칸|괄호|과제', fm.group(1)):
                     st['fill'] = {'title': fm.group(1).strip(), 'q': [body], 'code': [], 'ans': ''}
