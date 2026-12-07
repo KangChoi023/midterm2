@@ -921,7 +921,7 @@
   const fnKey = name => name.replace(/`/g, '').replace(/\(.*$/, '').trim();
   function fnMap(s) {
     if (FNMAP && FNMAP.s === s) return FNMAP;
-    const order = [s, 'vb', 'nn', 'ot', 'qp'].filter((x, i, a) => a.indexOf(x) === i);
+    const order = [s, 'vb', 'nn', 'ot', 'qp', 'ye'].filter((x, i, a) => a.indexOf(x) === i);
     const full = new Map(), last = new Map();
     order.forEach(sid => IDX.funcs.forEach(r => {
       if (r[0] !== sid) return;

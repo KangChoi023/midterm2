@@ -50,6 +50,8 @@ SUBJECTS = [
     dict(id='qp', name='양자화 · 가지치기', short='QP', days=6, flow='모델을 작게 · 빠르게 (INT8 · Pruning)',
          lecture='QP-day{d}/QP_Day{d}_lecture.ipynb', ws=['QP-day{d}/worksheet.html', 'QP-day{d}/review_quiz.html'],
          note='QP_day{d}.md', anim='QP-day{d}/animation.html'),
+    dict(id='ye', name='YOLO · SafetyCam Edge', short='YE', days=2, flow='YOLO26 으로 사람 탐지 · SafetyCam Edge 만들기',
+         lecture='YE-day{d}/YE_Day{d}_lecture.ipynb', ws='YE-day{d}/review_quiz.html', note='YE_day{d}.md', anim='YE-day{d}/animation.html'),
 ]
 
 def campus_path(pat, d):
@@ -255,7 +257,7 @@ LIB_NAME = {'torch_pruning': 'torch-pruning', 'onnxruntime': 'ONNX Runtime', 'to
 def func_origin(sid, name, detail=None):
     """'직접 만듦' · '라이브러리 이름' · '' (모름 — 틀리게 붙이느니 비운다). 노트북 과목만."""
     if detail and detail.get('origin'): return detail['origin']       # api_detail 에서 직접 지정 (판정이 틀렸을 때)
-    if sid not in ('nn', 'vb', 'ot', 'qp'): return ''
+    if sid not in ('nn', 'vb', 'ot', 'qp', 'ye'): return ''
     n = re.sub(r'[`*]', '', name).strip()
     base = re.split(r'[(\s]', n)[0].rstrip('.')
     first, last = base.split('.')[0], base.split('.')[-1]
@@ -340,7 +342,7 @@ def review_quiz(sid, d, n):
 # ---------------- 강사님 Google Form 퀴즈 (AI_CAMPUS/*/*_GoogleForm.gs) ----------------
 # 스크립트 안의 QUESTIONS 배열 = 문제 · 보기 · 공식 정답 · 해설 · anim("D2-3" = Day 2 · 3교시).
 # 복습 퀴즈(Day N 복습)와 최종 필기 퀴즈(30문항)를 그 교시의 "연관 문제" 에 붙인다. 교시 표시가 없는 파일(Python)은 건너뛴다.
-GS_SUBJ = [(r'^Neural Network', 'nn'), (r'^Vision 기본 모델', 'vb'), (r'^ONNX', 'ot'), (r'^양자화|^Quantization', 'qp')]
+GS_SUBJ = [(r'^Neural Network', 'nn'), (r'^Vision 기본 모델', 'vb'), (r'^ONNX', 'ot'), (r'^양자화|^Quantization', 'qp'), (r'^YOLO|^SafetyCam', 'ye')]
 GS_STAT = []
 # 해설의 anim("D2-7")은 애니메이션 장면 번호 — VB · OT 는 장면 = 교시지만, NN 은 장면이 교시와 어긋나는 Day 가 있다
 # (NN Day 2 는 장면 9개). 장면 제목과 교시 제목을 맞춰 본 표: {(과목, Day): {장면: 교시}} — 없는 장면은 그대로
@@ -488,7 +490,7 @@ GUIDE_HIT = set()
 
 # ---- 함수 · 명령의 종류 (말풍선 오른쪽 위 표시) ----
 # 이름 모양으로 판별한다. 틀린 것은 api_detail 의 "kind" 로 고친다 (예: {"Tensor.zero_grad()": {"kind": "메서드", …}}).
-PY_SUBJ = {'nn', 'vb', 'ot', 'qp', 'py'}
+PY_SUBJ = {'nn', 'vb', 'ot', 'qp', 'ye', 'py'}
 C_SUBJ = {'c', 'mcu'}
 PY_MODULES = {'np', 'numpy', 'torch', 'F', 'nn', 'cv2', 'os', 'ort', 'onnx', 'onnxruntime', 'plt', 'pd', 'tp', 'mtq', 'mto',
               'trt', 'time', 'json', 're', 'math', 'random', 'sys', 'copy', 'torchvision', 'collections', 'csv', 'pathlib',
