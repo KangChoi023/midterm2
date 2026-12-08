@@ -50,8 +50,8 @@ SUBJECTS = [
     dict(id='qp', name='양자화 · 가지치기', short='QP', days=6, flow='모델을 작게 · 빠르게 (INT8 · Pruning)',
          lecture='QP-day{d}/QP_Day{d}_lecture.ipynb', ws=['QP-day{d}/worksheet.html', 'QP-day{d}/review_quiz.html'],
          note='QP_day{d}.md', anim='QP-day{d}/animation.html'),
-    dict(id='ye', name='YOLO · SafetyCam Edge', short='YE', days=2, flow='YOLO26 으로 사람 탐지 · SafetyCam Edge 만들기',
-         lecture='YE-day{d}/YE_Day{d}_lecture.ipynb', ws='YE-day{d}/review_quiz.html', note='YE_day{d}.md', anim='YE-day{d}/animation.html'),
+    dict(id='ye', name='YOLO · SafetyCam Edge', short='YE', days=6, flow='YOLO26 으로 사람 탐지 · SafetyCam Edge 만들기',
+         lecture=['YE-day{d}/YE_Day{d}_lecture.ipynb', 'YE-day{d}/YE_Day{d}_guide.html'], ws='YE-day{d}/review_quiz.html', note='YE_day{d}.md', anim='YE-day{d}/animation.html'),
 ]
 
 def campus_path(pat, d):

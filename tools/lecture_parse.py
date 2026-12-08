@@ -170,8 +170,47 @@ def fill_items(part, ans):
         out.append({'id': hid, 'title': title, 'kind': kind, 'q': q.strip(), 'w': w, 'text': text})
     return out
 
+def _parse_guide(s):
+    """YE Day 4~: 교시마다 <div class="phead" id="pN"> 로 시작, <h3> 는 <div class="md"> 안, 실습은 <section class="ex …"> (빈칸 · 괄호 · 직접 구현)."""
+    s = re.sub(r'<div class="bh"[\s\S]*?</div></div>(?=\s*(?:</section>|<section|<div class="(?:phead|md)"))', '', s)
+    out = [None] * 8
+    heads = list(re.finditer(r'<div class="phead" id="p(\d+)">', s))
+    for k, hm in enumerate(heads):
+        n = int(hm.group(1))
+        if not 1 <= n <= 8: continue
+        sec = s[hm.start(): heads[k + 1].start() if k + 1 < len(heads) else len(s)]
+        title = _text(re.search(r'<h2>(.*?)</h2>', sec, re.S).group(1)).strip()
+        gm = re.search(r'<b>학습 목표</b>\s*<ul>(.*?)</ul>', sec, re.S)
+        goals = [_text(x).strip() for x in re.findall(r'<li>(.*?)</li>', gm.group(1), re.S)] if gm else []
+        sec = sec[sec.find('</div></div>', sec.find('<h2>')) + 12:]
+        sec = re.sub(r'<div class="goals">[\s\S]*?</ul>(?:<div class="flow">[\s\S]*?</div>)?</div>', '', sec, count=1)
+        fills, body = [], []
+        for part in re.split(r'(<section class="ex[^"]*">[\s\S]*?</section>)', sec):
+            m = re.match(r'<section class="ex([^"]*)">', part)
+            if not m: body.append(part); continue
+            kind = 'blank' if 'blank' in m.group(1) else 'task' if 'todo' in m.group(1) else 'paren'
+            ht = re.search(r'<h3>(.*?)</h3>', part, re.S)
+            ttl = _text(ht.group(1)).replace('✏️', '').replace('✍️', '').strip() if ht else ''
+            blocks = []
+            q = _clean_html(re.sub(r'<h3>.*?</h3>', '', part, count=1, flags=re.S), blocks)
+            for i, b in enumerate(blocks): q = q.replace(f'[[BLOCK {i}]]', f'<pre class="fillpre"><code>{html.escape(b["text"])}</code></pre>')
+            fills.append({'id': '', 'title': ('빈칸 채우기 ' if kind == 'blank' else '') + ttl if '빈칸' not in ttl else ttl, 'kind': kind, 'q': q, 'w': '',
+                          'text': re.sub(r'\s+', ' ', _text(q)).strip()})
+        topics = []
+        for part in re.split(r'(<h3[^>]*>.*?</h3>)', ''.join(body), flags=re.S)[1:][::1]:
+            if part.startswith('<h3'): t = _text(part).strip(); continue
+            blocks = []
+            h = _clean_html(part, blocks)
+            plain = re.sub(r'\s+', ' ', _text(re.sub(r'\[\[BLOCK \d+\]\]', ' ', re.sub(r'<figure>[\s\S]*?</figure>', ' ', h)))).strip()
+            if not plain and not blocks: continue
+            files, desc = _name_blocks(h, blocks)
+            topics.append({'id': len(topics), 'title': t, 'example': '예제' in t, 'html': h, 'text': plain, 'blocks': blocks, 'files': files, 'desc': desc})
+        out[n - 1] = {'n': n, 'title': title, 'goals': goals, 'topics': topics, 'fills': fills}
+    return out
+
 def parse(path):
     s = open(path, encoding='utf8').read()
+    if '<div class="phead"' in s: return _parse_guide(s)
     ANS = _answers(s)
     out = []
     for n in range(1, 9):
