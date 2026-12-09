@@ -1,0 +1,578 @@
+{
+ "build_engine()": {
+  "role": "ONNX → TensorRT 엔진 파일 (읽기 → 설정 → 정밀도 → 저장) — `tools/build_engine.py`",
+  "desc": [
+   "`OnnxParser` 로 ONNX 읽기 (실패하면 `RuntimeError`) → workspace → 정밀도 플래그 → `build_serialized_network`",
+   "INT8 인데 보정기가 없으면 `ValueError`",
+   "엔진 바이트를 파일에 쓰고 그 `Path` 를 돌려줌 (몇 분 걸림)"
+  ],
+  "args": [
+   [
+    "onnx",
+    "출발 ONNX 파일"
+   ],
+   [
+    "path",
+    "저장할 엔진 경로"
+   ],
+   [
+    "precision",
+    "\"fp32\" · \"fp16\" · \"int8\""
+   ],
+   [
+    "workspace_gib",
+    "workspace 한도 (GiB)"
+   ]
+  ],
+  "flow": "ONNX 읽기 → 설정 → 정밀도 허락 → 직렬화 → 저장",
+  "ret": "엔진 파일 경로 (Path)",
+  "hdr": "def build_engine(onnx, path, precision, workspace_gib, calibrator=None)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "ensure_engine()": {
+  "role": "조건이 같으면 캐시, 다르면 다시 빌드하는 엔진 캐시 (Day 4 → v0.5 에서 `extra` 추가)",
+  "desc": [
+   "기록(.json)에 적힌 조건이 하나라도 다르면 다시 빌드",
+   "`extra={\"precision\": \"fp16\"}` 처럼 조건을 더 적음 — 없으면 Day 4 와 똑같이 동작"
+  ],
+  "args": [
+   [
+    "extra",
+    "기록에 더할 조건 (precision 등)"
+   ]
+  ],
+  "flow": "기록 비교 → 같으면 ♻️ 캐시 · 다르면 빌드",
+  "ret": "엔진 경로",
+  "hdr": "def ensure_engine(…, extra=None)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "config.set_memory_pool_limit()": {
+  "role": "빌드 중 쓸 workspace 메모리 한도를 정함",
+  "desc": [
+   "`trt.MemoryPoolType.WORKSPACE` 와 바이트 수 (2 GiB = `2 << 30`)",
+   "너무 작으면 빠른 커널을 못 써 볼 수 있고, 보드 메모리(8 GB)를 넘기면 안 됨"
+  ],
+  "args": [
+   [
+    "pool",
+    "메모리 풀 종류 (WORKSPACE)"
+   ],
+   [
+    "size",
+    "한도 (바이트)"
+   ]
+  ],
+  "flow": "config → 한도 설정",
+  "ret": "없음",
+  "hdr": "config.set_memory_pool_limit(pool, size)",
+  "origin": "TensorRT",
+  "kind": "메서드"
+ },
+ "config.set_flag()": {
+  "role": "FP16 · INT8 을 써도 된다고 허락",
+  "desc": [
+   "`trt.BuilderFlag.FP16` — 층마다 FP16 이 더 빠르고 안전할 때만 골라 씀 (나머지는 FP32)",
+   "INT8 은 `BuilderFlag.INT8` + `config.int8_calibrator = 보정기`"
+  ],
+  "args": [
+   [
+    "flag",
+    "BuilderFlag.FP16 · INT8"
+   ]
+  ],
+  "flow": "config → 플래그 켜기",
+  "ret": "없음",
+  "hdr": "config.set_flag(flag)",
+  "origin": "TensorRT",
+  "kind": "메서드"
+ },
+ "builder.build_serialized_network()": {
+  "role": "층 합치기 · 커널 고르기를 거쳐 엔진 바이트를 만듦",
+  "desc": [
+   "Day 4 3교시의 최적화가 여기서 일어나 몇 분 걸림",
+   "실패하면 `None` — 파일을 쓰기 전에 확인",
+   "화면의 `[E]` 줄이 원인"
+  ],
+  "args": [
+   [
+    "network",
+    "ONNX 를 읽어 채운 네트워크"
+   ],
+   [
+    "config",
+    "빌드 설정"
+   ]
+  ],
+  "flow": "네트워크 + 설정 → 최적화 → 바이트",
+  "ret": "엔진 바이트 (실패하면 None)",
+  "hdr": "builder.build_serialized_network(network, config)",
+  "origin": "TensorRT",
+  "kind": "메서드"
+ },
+ "np.finfo()": {
+  "role": "부동소수점 형식의 성질 (비트 수 · 최대값 · 1 근처 간격)",
+  "desc": [
+   "FP32 최대 3.4 × 10³⁸ · 간격 약 1.2 × 10⁻⁷",
+   "FP16 최대 65504 · 간격 약 0.000977 — 넘으면 `inf`"
+  ],
+  "args": [
+   [
+    "dtype",
+    "np.float32 · np.float16"
+   ]
+  ],
+  "flow": "형식 → 성질 객체",
+  "ret": "finfo (bits · max · eps)",
+  "hdr": "import numpy as np",
+  "origin": "NumPy"
+ },
+ "evaluate()": {
+  "role": "엔진을 helmet3 val 206장으로 평가 — 클래스별 P · R · AP50 · AP50-95 + 평균 ms (`tools/evaluate.py`)",
+  "desc": [
+   "Ultralytics `val()` 과 같은 계산 (IoU 0.50 ~ 0.95 열 단계 · 101점 보간 AP · conf 0.001)",
+   "첫 장은 warm-up 으로 시간에서 뺌"
+  ],
+  "args": [
+   [
+    "det",
+    "Detector (conf=0.001)"
+   ],
+   [
+    "val",
+    "val 폴더 (사진 + 라벨)"
+   ]
+  ],
+  "flow": "모든 사진 탐지 → match → compute_ap → 표",
+  "ret": "클래스별 표 + 평균 ms",
+  "hdr": "def evaluate(det, val)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "compare_precisions()": {
+  "role": "정밀도별 결과를 FP32 기준으로 비교하는 표 (`tools/precision_table.py`)",
+  "desc": [
+   "`precision` 을 행 이름으로 (`set_index`)",
+   "열: `d_map50_95` (정확도 차이) · `speedup` (FP32 ms ÷ ms) · `fps_model` (1000 ÷ ms)",
+   "공개 벤치마크 값으로 시험: FP16 speedup 1.65 · INT8 1.98 · INT8 d_map50_95 −0.028"
+  ],
+  "args": [
+   [
+    "rows",
+    "엔진마다 {precision, map50_95, ms, size_mb} 한 줄"
+   ]
+  ],
+  "flow": "행 → 표 → 기준 대비 계산",
+  "ret": "DataFrame",
+  "hdr": "def compare_precisions(rows)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "Int8Calibrator()": {
+  "role": "보정 사진을 TensorRT 에 넘겨 주는 INT8 보정기 (`safetycam/calib.py`)",
+  "desc": [
+   "`IInt8EntropyCalibrator2` 를 상속 — TensorRT 가 빌드 중 메서드를 차례로 부름",
+   "사진은 제품 `Detector` 와 똑같이 letterbox · RGB · 0 ~ 1 로 전처리",
+   "GPU 메모리는 처음 한 번 `cudaMalloc`, 사진마다 같은 자리에 덮어씀"
+  ],
+  "args": [
+   [
+    "calib_dir",
+    "보정 사진 폴더 (deploy/calib)"
+   ],
+   [
+    "imgsz",
+    "입력 크기 (640)"
+   ],
+   [
+    "cache",
+    "`.calib` 캐시 파일 경로"
+   ],
+   [
+    "limit",
+    "쓸 사진 수 (시험용)"
+   ]
+  ],
+  "flow": "사진 목록 → get_batch 마다 한 장 → 끝나면 None",
+  "ret": "보정기 객체",
+  "hdr": "Int8Calibrator(calib_dir, imgsz, cache=None, limit=None)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "Int8Calibrator.get_batch()": {
+  "role": "사진 한 장을 GPU 에 올리고 그 주소를 돌려줌 — 직접 구현 3-1",
+  "desc": [
+   "사진을 다 썼으면 `None` (TensorRT 가 보정을 끝냄)",
+   "전처리 → `cudaMemcpy` (CPU → GPU) → `[GPU 주소]`",
+   "한 장마다 `self.i` 를 1 증가"
+  ],
+  "args": [
+   [
+    "names",
+    "입력 텐서 이름 목록 (images)"
+   ]
+  ],
+  "flow": "사진 읽기 → 전처리 → GPU 로 복사 → 주소 목록",
+  "ret": "[GPU 주소] (int 하나짜리 목록) 또는 None",
+  "hdr": "def get_batch(self, names)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "Int8Calibrator.write_calibration_cache()": {
+  "role": "잰 범위를 `.calib` 파일로 저장 (뼈대에 들어 있음)",
+  "desc": [
+   "다음 빌드는 `read_calibration_cache()` 가 이 바이트를 돌려줘 사진 없이 바로 빌드",
+   "없으면 `None` → 다시 사진으로 잼"
+  ],
+  "args": [
+   [
+    "cache",
+    "보정 결과 바이트"
+   ]
+  ],
+  "flow": "바이트 → 파일",
+  "ret": "없음",
+  "hdr": "def write_calibration_cache(self, cache)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "trtexec": {
+  "role": "TensorRT 에 딸린 측정 도구 — 이미 만든 엔진을 불러와 속도 재기",
+  "desc": [
+   "`--loadEngine=엔진` 으로 빌드 없이 측정, `--warmUp=500` (0.5초) · `--duration=10` (10초)",
+   "`--dumpProfile --separateProfileRun --exportProfile=….json` 으로 층별 시간",
+   "마지막 Performance summary 의 세 줄: Throughput · Latency · GPU Compute Time"
+  ],
+  "args": [
+   [
+    "--loadEngine",
+    "불러올 엔진 파일"
+   ],
+   [
+    "--warmUp",
+    "워밍업 시간 (ms)"
+   ],
+   [
+    "--duration",
+    "측정 시간 (초)"
+   ],
+   [
+    "--exportProfile",
+    "층별 시간 JSON 저장"
+   ]
+  ],
+  "flow": "엔진 불러오기 → 워밍업 → 반복 → 요약",
+  "ret": "로그 (요약 · 층별)",
+  "hdr": "/usr/src/tensorrt/bin/trtexec --loadEngine=models/….engine",
+  "kind": "명령",
+  "origin": "TensorRT"
+ },
+ "parse_summary()": {
+  "role": "trtexec 로그 글자에서 요약 숫자를 꺼냄 — 직접 구현 4-1 (`tools/trtexec_log.py`)",
+  "desc": [
+   "정규식으로 Throughput · Latency 의 mean · GPU Compute Time 의 mean · median · percentile(99%) 를 찾음",
+   "숫자 칸은 `.*?` (가장 짧게) — 한 줄에 mean · median 이 여럿",
+   "줄이 없으면 `{}`"
+  ],
+  "args": [
+   [
+    "log",
+    "trtexec 가 찍은 글자 전체"
+   ]
+  ],
+  "flow": "줄 찾기 → 숫자 꺼내기 → dict",
+  "ret": "{throughput_qps, latency_mean_ms, gpu_mean_ms, gpu_median_ms, gpu_p99_ms}",
+  "hdr": "def parse_summary(log)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "top_layers()": {
+  "role": "층별 프로파일 JSON 에서 오래 걸린 층 n 개 (이미 들어 있음)",
+  "desc": [
+   "TensorRT 가 합친 층 이름이라 이름이 길다",
+   "보통 입력 쪽 큰 Conv 와 마지막 Detect 머리가 큰 몫"
+  ],
+  "args": [
+   [
+    "profile_json",
+    "`--exportProfile` 로 저장한 JSON"
+   ],
+   [
+    "n",
+    "보여 줄 층 수"
+   ]
+  ],
+  "flow": "JSON → 시간순 정렬 → 상위 n",
+  "ret": "층 이름 · % · ms 표",
+  "hdr": "def top_layers(profile_json, n)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "decode_end2end()": {
+  "role": "NMS-free 출력 (1, 300, 6) → 점수 거르기 → 원본 좌표 (`safetycam/postprocess.py`)",
+  "desc": [
+   "한 줄이 이미 `[x1, y1, x2, y2, 점수, 클래스]` — 점수 열(4번)로 거르기",
+   "`(상자 − [left, top, left, top]) ÷ r` 로 letterbox 되돌리기",
+   "클래스 열(5번)은 정수로"
+  ],
+  "args": [
+   [
+    "out",
+    "엔진 출력 (1, 300, 6)"
+   ],
+   [
+    "conf",
+    "기준 점수"
+   ],
+   [
+    "r",
+    "letterbox 배율"
+   ],
+   [
+    "pad",
+    "(left, top) 여백"
+   ]
+  ],
+  "flow": "점수 거르기 → 여백 빼기 → 배율로 나누기",
+  "ret": "(상자, 점수, 클래스)",
+  "hdr": "decode_end2end(out, conf, r, pad)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "decode_raw()": {
+  "role": "one-to-many 출력 (1, 7, 8400) 후처리 — 직접 구현 5-1",
+  "desc": [
+   "돌리기 (8400, 7) → 클래스 점수 최고 = 점수 · 열 번호 = 클래스 → 점수 거르기",
+   "`cx, cy, w, h` → `x1, y1, x2, y2`",
+   "클래스별 NMS (iou 0.7) 뒤 원본 좌표 — 같은 자리의 helmet · head 가 서로를 지우지 않게"
+  ],
+  "args": [
+   [
+    "out",
+    "엔진 출력 (1, 7, 8400)"
+   ],
+   [
+    "conf",
+    "기준 점수"
+   ],
+   [
+    "r",
+    "letterbox 배율"
+   ],
+   [
+    "pad",
+    "(left, top) 여백"
+   ],
+   [
+    "iou",
+    "NMS 겹침 기준 (0.7)"
+   ]
+  ],
+  "flow": "돌리기 → 거르기 → xyxy → 클래스별 NMS → 원본 좌표",
+  "ret": "(상자, 점수, 클래스) — Ultralytics 결과와 같아야 함",
+  "hdr": "decode_raw(out, conf, r, pad, iou=0.7)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "nms()": {
+  "role": "점수 높은 순으로 고르고 겹친 상자를 버림 (이미 들어 있음)",
+  "desc": [
+   "IoU 가 기준 이상 겹친 상자는 버림",
+   "`decode_raw` 가 클래스별로 부름"
+  ],
+  "args": [
+   [
+    "boxes",
+    "상자 목록"
+   ],
+   [
+    "scores",
+    "점수"
+   ],
+   [
+    "iou",
+    "겹침 기준"
+   ]
+  ],
+  "flow": "점수순 정렬 → 최고 선택 → 겹친 것 제거 → 반복",
+  "ret": "남길 상자 번호",
+  "hdr": "nms(boxes, scores, iou)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "ap_drop()": {
+  "role": "클래스별 AP 두 개를 비교해 떨어진 양과 기준 초과를 표로 (INT8 확인용)",
+  "desc": [
+   "`drop = 기준 AP − 새 AP` — 양수 = 떨어짐, 음수 = 오히려 오름",
+   "`over` = drop 이 limit (0.02) 를 넘었나",
+   "head(미착용)가 `over` 면 INT8 은 fast 프로파일에만"
+  ],
+  "args": [
+   [
+    "ap_ref",
+    "기준 엔진의 클래스별 AP50 dict"
+   ],
+   [
+    "ap_new",
+    "비교 엔진의 클래스별 AP50 dict"
+   ],
+   [
+    "limit",
+    "허용 손실 (0.02)"
+   ]
+  ],
+  "flow": "클래스마다 차이 → 기준과 비교",
+  "ret": "행마다 {class, drop, over} 표",
+  "hdr": "def ap_drop(ap_ref, ap_new, limit=0.02)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "nvpmodel": {
+  "role": "Jetson 전원 모드를 바꾸는 명령",
+  "desc": [
+   "`sudo nvpmodel -q` 현재 모드",
+   "`-m 0` = 15W · `-m 2` = MAXN_SUPER",
+   "측정이 끝나면 MAXN_SUPER 로 되돌리기"
+  ],
+  "args": [
+   [
+    "-m",
+    "전원 모드 번호"
+   ],
+   [
+    "-q",
+    "현재 모드 보기"
+   ]
+  ],
+  "flow": "모드 번호 → 전력 · 클럭 한도 변경",
+  "ret": "현재 모드 이름",
+  "hdr": "sudo nvpmodel -m 2",
+  "kind": "명령",
+  "origin": "NVIDIA Jetson"
+ },
+ "record_during()": {
+  "role": "명령이 도는 동안 `tegrastats` 를 기록 (`tools/power_log.py`)",
+  "desc": [
+   "`cmd` 를 `Popen` 으로 돌리고 끝날 때까지 tegrastats 를 줄마다 `parse_line`",
+   "`time` 열 = 절대 시각 (FPS 기록과 맞춤)"
+  ],
+  "args": [
+   [
+    "cmd",
+    "실행할 명령 (목록)"
+   ],
+   [
+    "interval_ms",
+    "tegrastats 간격 (ms)"
+   ],
+   [
+    "cwd",
+    "실행 폴더"
+   ]
+  ],
+  "flow": "명령 시작 → tegrastats 수집 → 표",
+  "ret": "표 (time · gpu_mhz · temp_max_c · vdd_in_mw)",
+  "hdr": "def record_during(cmd, interval_ms=1000, cwd=None)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "soak_summary()": {
+  "role": "10분 연속 기록을 60초 구간으로 합친 표 — 직접 구현 6-1",
+  "desc": [
+   "같은 기준 시각 `t0` 로 두 기록에 구간 번호(win)를 붙여 평균",
+   "열: `fps · gpu_mhz · temp_max_c · vdd_in_mw · fps_per_w` (fps_per_w = fps ÷ (vdd_in_mw ÷ 1000))",
+   "시험 값 (FPS 60 → 57 → 54): 변화 −10.0 %, 첫 구간 fps_per_w 5.0"
+  ],
+  "args": [
+   [
+    "pw",
+    "전력 기록 (record_during 표)"
+   ],
+   [
+    "fps",
+    "1초마다 FPS 기록 (soak CSV)"
+   ],
+   [
+    "every",
+    "구간 길이 (초, 60)"
+   ]
+  ],
+  "flow": "t0 맞추기 → win 번호 → 구간 평균 → 처음 대비 %",
+  "ret": "(표, 처음 대비 마지막 FPS 변화 %)",
+  "hdr": "def soak_summary(pw, fps, every=60)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "summarize()": {
+  "role": "ms 목록을 평균 · 중앙값 · p95 · FPS 로 요약 — 직접 구현 7-1 (`tools/bench.py`)",
+  "desc": [
+   "`[10, 11, 12, 13, 50]` → n 5 · mean 19.2 · p50 12.0 · p95 42.6 · fps 52.1",
+   "ms 는 소수 2 자리 · fps 는 1 자리, `fps = 1000 ÷ 평균`",
+   "값은 보통 숫자 (`float()` · `int()` 로 numpy 숫자 변환)"
+  ],
+  "args": [
+   [
+    "ms",
+    "ms 목록 (100번 잰 값)"
+   ]
+  ],
+  "flow": "평균 · 중앙값 · np.percentile 95 → fps",
+  "ret": "{n, mean_ms, p50_ms, p95_ms, fps}",
+  "hdr": "def summarize(ms)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "pick_profiles()": {
+  "role": "측정표에서 accurate · balanced · fast 엔진을 고름 (`tools/profiles.py`)",
+  "desc": [
+   "기준 = FP32 · 640 행의 mAP50-95",
+   "accurate = 손실 ≤ 0.005 중 가장 빠른 것 · balanced = 손실 ≤ 0.02 그리고 파이프라인 FPS ≥ 15 중 가장 빠른 것 · fast = 파이프라인 FPS 최고",
+   "고른 결과를 `config.yaml` 의 `profiles` 에 적음"
+  ],
+  "args": [
+   [
+    "table",
+    "행마다 name · precision · imgsz · map50_95 · pipe_fps"
+   ],
+   [
+    "min_fps",
+    "balanced 최소 FPS (15)"
+   ],
+   [
+    "max_drop_accurate",
+    "accurate 허용 손실 (0.005)"
+   ],
+   [
+    "max_drop_balanced",
+    "balanced 허용 손실 (0.02)"
+   ]
+  ],
+  "flow": "기준 행 → 손실 계산 → 규칙으로 걸러 고르기",
+  "ret": "{accurate, balanced, fast}",
+  "hdr": "pick_profiles(table, min_fps=15.0, max_drop_accurate=0.005, max_drop_balanced=0.02)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "np.percentile()": {
+  "role": "백분위수 — p95 는 \"95% 가 이 값 이하\"",
+  "desc": [
+   "두 번째 인자는 0 ~ 100 (0.95 아님)",
+   "가끔 느린 프레임(끊김)을 잡는다"
+  ],
+  "args": [
+   [
+    "a",
+    "값 목록"
+   ],
+   [
+    "q",
+    "백분위 (95)"
+   ]
+  ],
+  "flow": "정렬 → 95% 위치 값",
+  "ret": "float",
+  "hdr": "import numpy as np",
+  "origin": "NumPy"
+ }
+}
