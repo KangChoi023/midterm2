@@ -1,0 +1,675 @@
+{
+ "parse_l4t()": {
+  "role": "`/etc/nv_tegra_release` 첫 줄에서 L4T 버전을 꺼냄",
+  "desc": [
+   "`re.search` 로 `R36 (release), REVISION: 4.4` 모양을 찾아 `\"36.4.4\"` 로 이음",
+   "못 찾으면 `\"unknown\"` — Jetson 이 아닌 PC 에서도 오류 없이 지나감"
+  ],
+  "args": [
+   [
+    "text",
+    "`/etc/nv_tegra_release` 첫 줄 글자"
+   ]
+  ],
+  "flow": "정규식 찾기 → 두 숫자 잇기",
+  "ret": "`\"36.4.4\"` 또는 `\"unknown\"`",
+  "hdr": "def parse_l4t(text)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "collect()": {
+  "role": "보드에서 버전 정보를 모아 dict 로 돌려줌",
+  "desc": [
+   "L4T · JetPack · CUDA · TensorRT · cuDNN · 전원 모드 · Python TensorRT · OpenCV",
+   "`sh()` 로 명령을 실행하고 실패하면 `unknown` — 보드가 아니어도 멈추지 않음",
+   "L4T 가 `36.5` 처럼 숫자 둘이면 `.0` 을 붙임"
+  ],
+  "args": [],
+  "flow": "파일 · 명령 읽기 → `JETPACK` 표로 JetPack 찾기 → dict",
+  "ret": "`{\"보드\", \"L4T\", \"JetPack\", \"CUDA\", …}`",
+  "hdr": "def collect()",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "write_device_md()": {
+  "role": "버전 dict 를 마크다운 표 `docs/DEVICE.md` 로 저장",
+  "desc": [
+   "제목 · 기록 날짜 · `| 항목 | 값 |` 표 머리 → 항목마다 한 줄",
+   "저장 폴더가 없으면 만들고 `Path` 를 돌려줌"
+  ],
+  "args": [
+   [
+    "info",
+    "`collect()` 가 돌려준 dict"
+   ],
+   [
+    "path",
+    "저장할 파일 (`docs/DEVICE.md`)"
+   ]
+  ],
+  "flow": "줄 목록 만들기 → 폴더 만들기 → 저장",
+  "ret": "저장한 `Path`",
+  "hdr": "def write_device_md(info, path)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "jtop": {
+  "role": "터미널에서 보는 보드 계기판 (CPU · GPU · 메모리 · 온도 · 전력)",
+  "desc": [
+   "숫자 키로 페이지 전환 — `1 ALL` 은 거의 모든 값, `2 GPU` 는 사용률 · 클럭 그래프",
+   "PuTTY 창을 하나 더 열어 띄워 두고 예제를 돌리면 숫자가 바뀌는 것을 본다",
+   "끝낼 때 `q`"
+  ],
+  "args": [],
+  "flow": "실행 → 숫자 키 → `q`",
+  "ret": "화면 (기록은 남지 않음)",
+  "hdr": "jtop",
+  "kind": "명령",
+  "origin": "jetson-stats"
+ },
+ "tegrastats": {
+  "role": "1초마다 보드 상태를 한 줄씩 찍는 명령 — 기록이 남는다",
+  "desc": [
+   "`RAM` 사용/전체 · `GR3D_FREQ` GPU % @ MHz · `gpu@…C`·`tj@…C` 온도 · `VDD_IN` 보드 전체 전력",
+   "줄을 읽어 CSV 로 만들면 idle 과 탐지 중을 비교할 수 있다"
+  ],
+  "args": [
+   [
+    "--interval",
+    "한 줄을 찍는 간격 (ms)"
+   ]
+  ],
+  "flow": "실행 → 한 줄씩 출력 (끝낼 때 Ctrl+C 또는 `timeout`)",
+  "ret": "상태 한 줄 (매번)",
+  "hdr": "tegrastats --interval 1000",
+  "kind": "명령",
+  "origin": "NVIDIA Jetson"
+ },
+ "nvpmodel -q": {
+  "role": "전원 모드(클럭 상한)를 확인하거나 바꿈",
+  "desc": [
+   "`-q` 는 확인 — 첫 줄 `NV Power Mode: MAXN_SUPER`, 둘째 줄 번호 `2`",
+   "`-m <번호>` 로 바꿈 (15W = 0 · 25W = 1 · MAXN SUPER = 2) — `sudo` 필요 · 재부팅해도 유지",
+   "측정은 항상 MAXN SUPER 에서, 모드를 함께 기록"
+  ],
+  "args": [
+   [
+    "-q",
+    "지금 모드 보기"
+   ],
+   [
+    "-m",
+    "모드 번호로 바꾸기 (`sudo`)"
+   ]
+  ],
+  "flow": "실행 → 모드 이름 · 번호",
+  "ret": "두 줄 글자",
+  "hdr": "sudo nvpmodel -q",
+  "kind": "명령",
+  "origin": "NVIDIA Jetson"
+ },
+ "parse_line()": {
+  "role": "tegrastats 한 줄을 숫자 dict 로 바꿈",
+  "desc": [
+   "RAM `사용/전체` · GPU `GR3D_FREQ 0%@318` 와 `99%@[1098,1098]` 두 모양 모두",
+   "온도는 `이름@숫자C` 를 모두 찾아 최댓값 (`PMIC` 는 고정값이라 제외)",
+   "`VDD_IN` 현재 mW — 없으면 `None`"
+  ],
+  "args": [
+   [
+    "line",
+    "tegrastats 가 찍은 한 줄"
+   ]
+  ],
+  "flow": "정규식으로 항목마다 찾기 → dict",
+  "ret": "`{ram_used_mb, ram_total_mb, gpu_pct, gpu_mhz, temp_max_c, vdd_in_mw}`",
+  "hdr": "def parse_line(line)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "record()": {
+  "role": "tegrastats 를 일정 시간 돌려 표로 돌려줌",
+  "desc": [
+   "`subprocess.Popen` 으로 tegrastats 를 띄워 줄마다 `parse_line` → 행 추가",
+   "시간이 지나면 `terminate()` — 보드에서만 동작"
+  ],
+  "args": [
+   [
+    "seconds",
+    "기록할 시간 (초, 10)"
+   ],
+   [
+    "interval_ms",
+    "tegrastats 간격 (ms, 500)"
+   ]
+  ],
+  "flow": "프로세스 띄움 → 줄마다 읽기 → 시간 되면 끝",
+  "ret": "`t` 열을 포함한 DataFrame",
+  "hdr": "def record(seconds=10, interval_ms=500)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "trtexec": {
+  "role": "ONNX 를 TensorRT 엔진으로 만들고 속도까지 재는 명령",
+  "desc": [
+   "`--onnx=` 출발점 · `--saveEngine=` 저장할 엔진 — 파이썬 코드 없이 한 줄",
+   "로그의 `Throughput`(qps) · `Latency` 는 **추론만**의 속도 — 제품 FPS 보다 높다",
+   "빌드에 몇 분 — `time` 으로 빌드 시간을 적어 둠"
+  ],
+  "args": [
+   [
+    "--onnx",
+    "출발점 ONNX 파일"
+   ],
+   [
+    "--saveEngine",
+    "만든 엔진을 저장할 파일"
+   ],
+   [
+    "--fp16",
+    "FP16 으로 빌드 (Day 5)"
+   ]
+  ],
+  "flow": "ONNX 읽기 → 최적화 · 빌드 → 엔진 저장 → 속도 측정",
+  "ret": "엔진 파일 + 로그 (`&&&& PASSED`)",
+  "hdr": "/usr/src/tensorrt/bin/trtexec --onnx=… --saveEngine=…",
+  "kind": "명령",
+  "origin": "TensorRT"
+ },
+ "TRTModel()": {
+  "role": "엔진 파일을 읽고 GPU 메모리 · 작업 줄을 한 번만 준비하는 실행기",
+  "desc": [
+   "`deserialize_cuda_engine` 으로 읽기 — 실패하면 \"이 보드의 trtexec 로 다시 만드세요\"",
+   "입출력 텐서마다 CPU 배열 · `cudaMalloc` GPU 메모리 · `set_tensor_address`",
+   "PyTorch · Ultralytics 없이 TensorRT + CUDA 런타임만 (`ctypes`)"
+  ],
+  "args": [
+   [
+    "engine_path",
+    "`.engine` 파일 경로"
+   ]
+  ],
+  "flow": "엔진 읽기 → 작업 줄 만들기 → 입출력 버퍼 준비",
+  "ret": "TRTModel 객체 (`model(x)` 로 호출)",
+  "hdr": "class TRTModel: def __init__(self, engine_path)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "TRTModel.__call__()": {
+  "role": "입력 배열 한 장을 엔진에 넣고 출력 배열 목록을 받음",
+  "desc": [
+   "① 입력 CPU → GPU 복사 → ② 실행 → ③ 출력 GPU → CPU 복사 → ④ 기다리기",
+   "④ `cudaStreamSynchronize` 를 빼면 이전 결과나 0 이 나옴",
+   "결과는 `copy()` 해서 돌려줌 — 다음 호출이 덮어쓰지 않게"
+  ],
+  "args": [
+   [
+    "x",
+    "입력 배열 (1, 3, 640, 640) float32"
+   ]
+  ],
+  "flow": "복사 → 실행 → 복사 → 동기화",
+  "ret": "`[(1, 300, 6)]` 출력 배열 목록",
+  "hdr": "def __call__(self, x)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "cudaMemcpyAsync()": {
+  "role": "CPU ↔ GPU 복사를 작업 줄에 세워 둠 (바로 돌아옴)",
+  "desc": [
+   "받는 곳(dst) 이 먼저, 보내는 곳(src) 이 그다음",
+   "방향 `H2D = 1`(CPU → GPU) · `D2H = 2`(GPU → CPU)",
+   "오류 번호를 돌려줌 → `check()` 로 0 이 아니면 `RuntimeError`"
+  ],
+  "args": [
+   [
+    "dst",
+    "받는 쪽 주소"
+   ],
+   [
+    "src",
+    "보내는 쪽 주소"
+   ],
+   [
+    "nbytes",
+    "복사할 바이트 수"
+   ],
+   [
+    "kind",
+    "방향 (H2D=1 · D2H=2)"
+   ],
+   [
+    "stream",
+    "GPU 작업 줄"
+   ]
+  ],
+  "flow": "작업 줄에 복사 예약",
+  "ret": "CUDA 오류 번호 (0 = 성공)",
+  "hdr": "cudaMemcpyAsync(dst, src, nbytes, kind, stream)",
+  "kind": "함수",
+  "origin": "CUDA"
+ },
+ "ctx.execute_async_v3()": {
+  "role": "엔진 실행을 작업 줄에 세워 둠",
+  "desc": [
+   "입출력 주소는 미리 `set_tensor_address` 로 알려 둠",
+   "실패하면 `False` → `RuntimeError(\"추론 실패\")`",
+   "끝난 것은 아님 — `cudaStreamSynchronize` 로 기다려야 결과를 읽는다"
+  ],
+  "args": [
+   [
+    "stream_handle",
+    "GPU 작업 줄 (`stream.value`)"
+   ]
+  ],
+  "flow": "작업 줄에 실행 예약",
+  "ret": "성공 여부 (bool)",
+  "hdr": "ctx.execute_async_v3(stream_handle)",
+  "kind": "메서드",
+  "origin": "TensorRT"
+ },
+ "cudaStreamSynchronize()": {
+  "role": "작업 줄의 복사 · 실행이 모두 끝날 때까지 기다림",
+  "desc": [
+   "비동기 호출(`…Async`) 뒤에 반드시 필요 — 결과를 읽기 전에 끝났다는 보장",
+   "빼면 이전 프레임의 결과나 0 을 읽는다"
+  ],
+  "args": [
+   [
+    "stream",
+    "기다릴 GPU 작업 줄"
+   ]
+  ],
+  "flow": "작업 줄 끝날 때까지 대기",
+  "ret": "CUDA 오류 번호 (0 = 성공)",
+  "hdr": "cudaStreamSynchronize(stream)",
+  "kind": "함수",
+  "origin": "CUDA"
+ },
+ "VideoSource()": {
+  "role": "영상 파일 입력 — realtime 이면 카메라처럼 원래 속도로 흘려보냄",
+  "desc": [
+   "`fps` · `frame_count` · `index`(마지막 번호) · `dropped`(건너뛴 수) · `t0`(첫 `read()` 시각)",
+   "`realtime=False` 면 부르는 대로 한 장씩, `loop=True` 면 끝에서 되감음",
+   "열지 못하면 `FileNotFoundError`"
+  ],
+  "args": [
+   [
+    "path",
+    "영상 파일 경로"
+   ],
+   [
+    "realtime",
+    "True 면 카메라처럼 (기다리고 · 건너뜀)"
+   ],
+   [
+    "loop",
+    "True 면 끝에서 처음부터"
+   ]
+  ],
+  "flow": "파일 열기 → `read()` 를 부를 때마다 프레임",
+  "ret": "VideoSource 객체",
+  "hdr": "class VideoSource: def __init__(self, path, realtime=False, loop=False)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "VideoSource.read()": {
+  "role": "지금 카메라라면 나올 프레임 하나를 돌려줌",
+  "desc": [
+   "`target = int(경과 시간 × fps)` — 너무 빨리 왔으면 `sleep` 으로 기다림",
+   "늦었으면 `target − index − 1` 장을 `grab()` 으로 건너뛰고 `dropped` 에 더함",
+   "영상 끝을 넘으면 `loop` 가 아니면 `(False, None)`"
+  ],
+  "args": [],
+  "flow": "시계 시작 → 지금 번호 계산 → 기다리거나 건너뛰기 → 읽기",
+  "ret": "`(ok, frame)`",
+  "hdr": "def read(self)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "cap.grab()": {
+  "role": "다음 프레임을 꺼내기만 함 (배열로 바꾸지 않음)",
+  "desc": [
+   "`read()` = `grab()` + `retrieve()` — 버릴 프레임은 `grab()` 만 하면 가볍다",
+   "`set(POS_FRAMES, n)` 로 점프하면 압축 영상은 기준 프레임부터 다시 풀어 오히려 느림"
+  ],
+  "args": [],
+  "flow": "프레임 꺼내기",
+  "ret": "성공 여부 (bool)",
+  "hdr": "cap.grab()",
+  "kind": "메서드",
+  "origin": "OpenCV"
+ },
+ "FolderSource()": {
+  "role": "폴더 안의 mp4 를 이름 순서로 차례차례 읽는 입력",
+  "desc": [
+   "`sorted(glob(\"*.mp4\"))` — 이름 앞 01 · 02 · 03 이 순서",
+   "`dropped` 는 앞 영상들의 건너뜀 + 지금 영상의 건너뜀",
+   "mp4 가 없으면 `FileNotFoundError`"
+  ],
+  "args": [
+   [
+    "folder",
+    "mp4 가 든 폴더"
+   ],
+   [
+    "realtime",
+    "각 영상을 카메라처럼 (False)"
+   ],
+   [
+    "loop",
+    "마지막 다음에 처음으로 (True)"
+   ]
+  ],
+  "flow": "파일 목록 → 첫 영상 열기",
+  "ret": "FolderSource 객체 (`read` · `fps` · `dropped` · `current` · `release`)",
+  "hdr": "class FolderSource: def __init__(self, folder, realtime=False, loop=True)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "FolderSource.read()": {
+  "role": "프레임 하나를 읽고, 파일이 끝나면 다음 파일로 넘어가 계속 읽음",
+  "desc": [
+   "`while not ok:` — 마지막 파일이고 `loop` 가 아니면 `(False, None)`",
+   "넘어갈 때 `dropped_before` 에 앞 영상의 dropped 를 더함"
+  ],
+  "args": [],
+  "flow": "읽기 → 끝나면 다음 영상 열기 → 다시 읽기",
+  "ret": "`(ok, frame)`",
+  "hdr": "def read(self)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "StreamSource()": {
+  "role": "RTSP 스트림 입력 — 끊기면 다시 연결",
+  "desc": [
+   "기다림 · 건너뛰기 없음 (이미 실시간) — `dropped` 는 0",
+   "`_open` 에 열기 · 읽기 타임아웃(ms) — 서버가 사라져도 오래 안 멈춤",
+   "FFmpeg 가 없는 OpenCV 면 GStreamer 로 엶"
+  ],
+  "args": [
+   [
+    "url",
+    "`rtsp://주소:8554/이름`"
+   ],
+   [
+    "retry_sec",
+    "재연결 전 기다리는 초 (2.0)"
+   ],
+   [
+    "max_retries",
+    "최대 재시도 수 (5)"
+   ],
+   [
+    "timeout_ms",
+    "열기 · 읽기 타임아웃 ms (3000)"
+   ]
+  ],
+  "flow": "스트림 열기",
+  "ret": "StreamSource 객체 (`reconnects` 포함)",
+  "hdr": "class StreamSource: def __init__(self, url, retry_sec=2.0, max_retries=5, timeout_ms=3000)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "StreamSource.read()": {
+  "role": "프레임 하나를 읽고, 실패하면 닫고 기다린 뒤 다시 열어 봄",
+  "desc": [
+   "`while not ok and tries < max_retries:` → `release()` · `sleep(retry_sec)` · `_open()` · 다시 `read()`",
+   "재연결에 성공하면 `reconnects += 1`",
+   "성공하면 `index += 1`"
+  ],
+  "args": [],
+  "flow": "읽기 → 실패 시 닫기 · 기다리기 · 다시 열기 → 최대 횟수까지",
+  "ret": "`(ok, frame)`",
+  "hdr": "def read(self)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "open_source()": {
+  "role": "config 의 `source` 설정을 보고 알맞은 입력 객체를 만듦",
+  "desc": [
+   "`rtsp://` 로 시작 → `StreamSource`, 폴더 → `FolderSource`, 그 밖 → `VideoSource`",
+   "입력을 바꿔도 제품 코드는 그대로 — 고르는 일을 한 곳에서"
+  ],
+  "args": [
+   [
+    "cfg",
+    "`source` 설정 dict (`path` · `realtime` · `loop` …)"
+   ]
+  ],
+  "flow": "path 글자 판단 → 클래스 선택",
+  "ret": "입력 객체 (`read` · `fps` · `dropped` · `release`)",
+  "hdr": "def open_source(cfg)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "letterbox()": {
+  "role": "비율을 지키며 줄이고 남는 곳을 회색(114)으로 채워 정사각형으로",
+  "desc": [
+   "`r = min(size/h, size/w)` — 긴 쪽이 size 에 맞는다",
+   "여백 `px`·`py` 는 `(size − 새 크기) // 2` — 위아래 · 좌우로 나눔",
+   "후처리에서 `(좌표 − 여백) ÷ r` 로 원본 좌표로 되돌릴 때 필요"
+  ],
+  "args": [
+   [
+    "img",
+    "원본 BGR 프레임"
+   ],
+   [
+    "size",
+    "정사각형 한 변 (640)"
+   ]
+  ],
+  "flow": "배율 계산 → 리사이즈 → 회색 캔버스에 붙이기",
+  "ret": "`(그림, r, px, py)`",
+  "hdr": "def letterbox(img, size=640)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "Detector()": {
+  "role": "TensorRT 엔진 탐지기 (v0.4) — 전처리 → 엔진 → 후처리",
+  "desc": [
+   "`source_onnx` 를 주면 `ensure_engine` 으로 엔진이 없거나 낡았을 때만 빌드",
+   "엔진은 한 번만 불러옴 (`TRTModel`) — `backend` 는 `\"engine\"`",
+   "`detect(frame)` 의 겉모양은 Day 1 과 같아 나머지 코드는 안 바꿈"
+  ],
+  "args": [
+   [
+    "model_path",
+    "엔진 경로"
+   ],
+   [
+    "conf",
+    "점수 기준 (0.25)"
+   ],
+   [
+    "classes",
+    "남길 클래스 번호 (None 이면 전부)"
+   ],
+   [
+    "imgsz",
+    "입력 크기 (640)"
+   ],
+   [
+    "source_onnx",
+    "캐시 판단 · 빌드의 출발점 ONNX"
+   ],
+   [
+    "names",
+    "클래스 이름 표"
+   ]
+  ],
+  "flow": "(엔진 준비) → TRTModel 로드",
+  "ret": "Detector 객체",
+  "hdr": "class Detector: def __init__(self, model_path, conf=0.25, classes=None, imgsz=640, source_onnx=None, names=None)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "Detector.preprocess()": {
+  "role": "BGR 프레임을 엔진 입력으로 바꾸고 되돌릴 정보를 같이 돌려줌",
+  "desc": [
+   "letterbox → `[:, :, ::-1]`(RGB) → `transpose(2, 0, 1)`(CHW) → `[None]`(배치) → `÷ 255`",
+   "`np.ascontiguousarray` 로 메모리를 이어 붙여 복사에 안전하게"
+  ],
+  "args": [
+   [
+    "frame",
+    "원본 BGR 프레임"
+   ]
+  ],
+  "flow": "letterbox → 색 · 모양 · 값 범위",
+  "ret": "`(x (1, 3, 640, 640) float32, (r, px, py))`",
+  "hdr": "def preprocess(self, frame)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "Detector.postprocess()": {
+  "role": "엔진 출력 300줄을 거르고 원본 좌표의 Detection 목록으로",
+  "desc": [
+   "`점수 ≥ conf` 인 줄만, `classes` 에 든 클래스만",
+   "`(x − px) ÷ r`, `(y − py) ÷ r` 후 `clip(0, w · h)`",
+   "NMS 는 안 함 — NMS-free 모델이라 모델 안에서 끝남"
+  ],
+  "args": [
+   [
+    "out",
+    "엔진 출력 (1, 300, 6)"
+   ],
+   [
+    "info",
+    "`(r, px, py)`"
+   ],
+   [
+    "shape",
+    "원본 프레임 shape"
+   ]
+  ],
+  "flow": "점수 · 클래스 거르기 → 좌표 되돌리기 → Detection 만들기",
+  "ret": "`list[Detection]`",
+  "hdr": "def postprocess(self, out, info, shape)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "cv2.dnn.blobFromImage()": {
+  "role": "이미지를 신경망 입력 모양으로 한 번에 바꿈",
+  "desc": [
+   "`1/255` 배율 · `(640, 640)` 크기 · `swapRB=True`(BGR → RGB) → `(1, 3, 640, 640)`",
+   "예제 3-C 의 간단 전처리 — 늘려서 넣으므로 6교시 letterbox 와 다름"
+  ],
+  "args": [
+   [
+    "image",
+    "BGR 이미지"
+   ],
+   [
+    "scalefactor",
+    "값에 곱할 배율 (1/255)"
+   ],
+   [
+    "size",
+    "출력 크기 (640, 640)"
+   ],
+   [
+    "swapRB",
+    "True 면 BGR → RGB"
+   ]
+  ],
+  "flow": "리사이즈 → 색 순서 → 배율 → NCHW",
+  "ret": "(1, 3, 640, 640) float32 배열",
+  "hdr": "cv2.dnn.blobFromImage(image, scalefactor, size, swapRB)",
+  "kind": "함수",
+  "origin": "OpenCV"
+ },
+ "run_stream()": {
+  "role": "실시간 입력 루프 — 읽기 → 탐지 → FPS · 버림 글자 그리기 → 저장",
+  "desc": [
+   "벽시계 FPS = 처리한 장 수 ÷ 지난 시간 — 화면에 `backend FPS … drop …`",
+   "`timer` 로 `read · detect · draw · write` 단계 시간을 잼",
+   "기록 목록에 `frame · people · fps · dropped` 를 쌓음"
+  ],
+  "args": [
+   [
+    "src",
+    "입력 객체 (`read` · `fps` · `dropped`)"
+   ],
+   [
+    "detector",
+    "`detect(frame)` 를 가진 탐지기"
+   ],
+   [
+    "out_path",
+    "저장할 영상 (None 이면 저장 안 함)"
+   ],
+   [
+    "max_frames",
+    "처리할 최대 장 수"
+   ],
+   [
+    "timer",
+    "단계 시간 재는 StageTimer"
+   ],
+   [
+    "backend",
+    "화면에 적을 백엔드 이름"
+   ]
+  ],
+  "flow": "읽기 → 탐지 → 그리기 → (저장) 반복",
+  "ret": "기록 목록 (dict 리스트)",
+  "hdr": "def run_stream(src, detector, out_path=None, max_frames=None, timer=None, backend=\"\")",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "ensure_engine()": {
+  "role": "엔진을 쓸 수 있으면 그대로, 없거나 낡았으면 빌드하고 조건을 기록",
+  "desc": [
+   "엔진 · `.json` 이 있고 기록이 `source · imgsz · tensorrt` 와 같고 엔진이 `.onnx` 보다 새것이면 재사용",
+   "아니면 `build` 로 빌드(시간 재기) → `engine_path` 로 옮기고 조건 + `build_sec` 을 `.json` 에 적음"
+  ],
+  "args": [
+   [
+    "engine_path",
+    "쓸 엔진 경로"
+   ],
+   [
+    "onnx_path",
+    "출발점 ONNX"
+   ],
+   [
+    "imgsz",
+    "입력 크기 (640)"
+   ],
+   [
+    "build",
+    "빌드 함수 (기본 `build_with_trtexec`)"
+   ]
+  ],
+  "flow": "캐시 판단 → (빌드) → 기록",
+  "ret": "`(경로, 빌드했나)`",
+  "hdr": "def ensure_engine(engine_path, onnx_path, imgsz=640, build=None)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ },
+ "build_with_trtexec()": {
+  "role": "`trtexec` 를 파이썬에서 실행해 ONNX 를 FP32 엔진으로 만듦",
+  "desc": [
+   "명령 목록 `[TRTEXEC, --onnx=…, --saveEngine=…]` 를 `subprocess.run` 으로 실행",
+   "로그는 엔진 옆 `.log` 에 저장 · `returncode != 0` 이면 로그 위치를 알리고 `RuntimeError`",
+   "`imgsz` 는 trtexec 에 안 넘김 — ONNX 를 만들 때 정한 크기"
+  ],
+  "args": [
+   [
+    "onnx_path",
+    "출발점 ONNX"
+   ],
+   [
+    "imgsz",
+    "입력 크기 (참고용)"
+   ]
+  ],
+  "flow": "명령 만들기 → 실행 → 로그 저장 → 확인",
+  "ret": "만들어진 엔진 `Path`",
+  "hdr": "def build_with_trtexec(onnx_path, imgsz)",
+  "kind": "함수",
+  "origin": "직접 만듦"
+ }
+}
