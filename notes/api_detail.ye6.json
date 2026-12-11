@@ -1,0 +1,551 @@
+{
+ "iou_matrix()": {
+  "role": "상자 N 개 × M 개의 IoU 를 한 번에 계산한 (N, M) 행렬",
+  "desc": [
+   "`a[:, None, 0]` (N, 1) 과 `b[None, :, 0]` (1, M) 를 `np.maximum` 하면 (N, M) — 브로드캐스팅",
+   "겹친 너비 · 높이는 `np.clip(…, 0, None)` 으로 음수를 0 으로",
+   "합집합은 `np.maximum(…, 1e-9)` 로 0 나눗셈 방지"
+  ],
+  "args": [
+   [
+    "a",
+    "상자 N 개 (x1, y1, x2, y2)"
+   ],
+   [
+    "b",
+    "상자 M 개 (x1, y1, x2, y2)"
+   ]
+  ],
+  "flow": "겹친 사각형 → 겹친 넓이 → ÷ 합집합",
+  "ret": "(N, M) IoU 행렬 (상자가 0 개면 (0, M))",
+  "hdr": "def iou_matrix(a, b)"
+ },
+ "greedy_match()": {
+  "role": "IoU 가 큰 짝부터 하나씩 잇는 탐욕 매칭",
+  "desc": [
+   "`np.argsort(-iou, axis=None)` 으로 큰 칸부터 본다",
+   "`thr` 미만이면 `break`, 쓴 행 · 열이면 `continue`, 아니면 짝"
+  ],
+  "args": [
+   [
+    "iou",
+    "IoU 행렬 (행 = 트랙, 열 = 탐지)"
+   ],
+   [
+    "thr",
+    "이보다 작은 짝은 잇지 않는 기준"
+   ]
+  ],
+  "flow": "큰 칸 순회 → 기준 검사 → 중복 검사 → 짝 확정",
+  "ret": "(짝 [(i, j), …], 남은 행 목록, 남은 열 목록)",
+  "hdr": "def greedy_match(iou, thr)"
+ },
+ "Tracker()": {
+  "role": "ByteTrack 방식 추적기 — numpy 만으로 만든 SafetyCam 의 추적 클래스",
+  "desc": [
+   "높은 점수 → 낮은 점수 두 단계로 트랙을 잇고, 못 맞춘 트랙은 `buffer` 프레임 기다린다",
+   "속도(vx, vy) 로 못 맞춘 프레임만큼 위치를 밀어 예측"
+  ],
+  "args": [
+   [
+    "high",
+    "1단계 · 새 트랙 점수 기준 (0.35)"
+   ],
+   [
+    "low",
+    "2단계 점수 하한 (0.10)"
+   ],
+   [
+    "iou_thr",
+    "이보다 작은 짝은 안 잇는다 (0.2)"
+   ],
+   [
+    "buffer",
+    "지우기 전 기다리는 프레임 수 (30)"
+   ],
+   [
+    "min_hits",
+    "확정에 필요한 맞춘 횟수 (2)"
+   ],
+   [
+    "dup_iou",
+    "중복 상자 판정 IoU (0.5)"
+   ],
+   [
+    "cls",
+    "추적할 클래스 번호 (0 = person)"
+   ]
+  ],
+  "flow": "트랙 생성 후 프레임마다 `update`",
+  "ret": "Tracker 객체",
+  "hdr": "class Tracker: def __init__(self, high=0.35, low=0.10, iou_thr=0.2, buffer=30, min_hits=2, dup_iou=0.5, cls=0)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "Tracker.update()": {
+  "role": "한 프레임의 탐지를 넣어 트랙을 갱신하고 확정된 트랙을 돌려줌",
+  "desc": [
+   "① 예측 → ② 높은 점수 ↔ 모든 트랙 → ③ 낮은 점수 ↔ 남은 트랙 → ④ 정리",
+   "남은 높은 점수 탐지가 새 ID, 남은 트랙은 lost + 1"
+  ],
+  "args": [
+   [
+    "dets",
+    "이번 프레임의 Detection 목록"
+   ]
+  ],
+  "flow": "예측 → 1단계 → 2단계 → 새 트랙 · 삭제",
+  "ret": "확정된(min_hits 이상) 트랙 목록 — id · 상자 · foot",
+  "hdr": "def update(self, dets)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "head_region()": {
+  "role": "사람 상자에서 머리가 있을 자리(위쪽 사각형) 를 계산",
+  "desc": [
+   "x 는 사람 상자 전체, y 는 (y1 − top·h) ~ (y1 + bottom·h)"
+  ],
+  "args": [
+   [
+    "box",
+    "사람 상자 (x1, y1, x2, y2)"
+   ],
+   [
+    "top",
+    "위로 여유 비율 (0.10)"
+   ],
+   [
+    "bottom",
+    "아래로 비율 (0.35)"
+   ]
+  ],
+  "flow": "높이 h → 위 · 아래 경계 계산",
+  "ret": "머리 자리 (x1, y_top, x2, y_bottom)",
+  "hdr": "def head_region(box, top=0.10, bottom=0.35)"
+ },
+ "assign_ppe()": {
+  "role": "트랙마다 머리 자리 안 helmet · head 를 찾아 착용 상태를 정함",
+  "desc": [
+   "부품 상자의 중심이 머리 자리 안이면 그 사람의 것, 여럿이면 점수 최고",
+   "helmet = 정상 · head = 미착용 의심 · 없으면 unknown"
+  ],
+  "args": [
+   [
+    "tracks",
+    "확정된 트랙 목록"
+   ],
+   [
+    "dets",
+    "같은 프레임의 탐지"
+   ],
+   [
+    "part_conf",
+    "부품(helmet · head) 점수 기준 (0.35)"
+   ],
+   [
+    "top, bottom",
+    "머리 자리 여유 (0.10 · 0.35)"
+   ]
+  ],
+  "flow": "트랙마다 머리 자리 계산 → 중심점 검사 → 최고 점수 선택",
+  "ret": "{트랙 ID: \"helmet\" | \"head\" | \"unknown\"}",
+  "hdr": "def assign_ppe(tracks, dets, part_conf=0.35, top=0.10, bottom=0.35)"
+ },
+ "cv2.pointPolygonTest()": {
+  "role": "점이 다각형 안 · 선 위 · 밖인지 판정",
+  "desc": [
+   "`False` 면 안 +1 · 선 0 · 밖 −1",
+   "`True` 면 가장 가까운 변까지의 거리 (안 +, 밖 −)",
+   "SafetyCam 은 선 위(0) 도 안으로 보아 `>= 0`"
+  ],
+  "args": [
+   [
+    "contour",
+    "np.float32 (또는 int32) 배열 (점 수, 2) — 둘레를 따라 차례로"
+   ],
+   [
+    "pt",
+    "검사할 점 (x, y)"
+   ],
+   [
+    "measureDist",
+    "True 면 거리, False 면 부호만"
+   ]
+  ],
+  "flow": "점 → 다각형 변과 비교 → 부호(또는 거리)",
+  "ret": "float (+1 · 0 · −1 또는 거리)",
+  "hdr": "cv2.pointPolygonTest(contour, pt, measureDist)",
+  "origin": "OpenCV"
+ },
+ "Zone()": {
+  "role": "비율 좌표 다각형을 픽셀로 바꿔 두고 점이 안인지 판정하는 구역 클래스",
+  "desc": [
+   "`points × (width, height)` 로 픽셀 다각형 생성",
+   "`contains(pt)` 는 `pointPolygonTest(...) >= 0`"
+  ],
+  "args": [
+   [
+    "name",
+    "구역 이름 (경보 · 기록에 씀)"
+   ],
+   [
+    "points",
+    "0 ~ 1 비율 좌표 목록"
+   ],
+   [
+    "width, height",
+    "영상 너비 · 높이 (픽셀)"
+   ]
+  ],
+  "flow": "생성 시 픽셀 변환 → `contains` 로 발 위치 판정",
+  "ret": "Zone 객체 (`contains(pt)` → bool)",
+  "hdr": "class Zone: def __init__(self, name, points, width, height)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "load_zones()": {
+  "role": "config 의 구역 목록을 Zone 객체 목록으로",
+  "desc": [
+   "`zones:` 각 항목의 name · points 로 Zone 생성"
+  ],
+  "args": [
+   [
+    "cfg_zones",
+    "config 의 구역 목록"
+   ],
+   [
+    "width, height",
+    "영상 크기 (픽셀)"
+   ]
+  ],
+  "flow": "항목마다 Zone 만들기",
+  "ret": "Zone 목록",
+  "hdr": "def load_zones(cfg_zones, width, height)"
+ },
+ "DurationRule()": {
+  "role": "조건이 일정 시간 이어져야 사건을 시작 · 끝내는 규칙 (트랙 ID 마다 상태)",
+  "desc": [
+   "켜짐 지연 `on_sec` · 꺼짐 지연 `off_sec` — 히스테리시스",
+   "사건 시작 시각은 조건이 처음 참이 된 시각"
+  ],
+  "args": [
+   [
+    "name",
+    "규칙 이름 (no_helmet · zone:이름)"
+   ],
+   [
+    "on_sec",
+    "조건이 이만큼 이어지면 시작 (1.0)"
+   ],
+   [
+    "off_sec",
+    "조건이 이만큼 사라지면 끝 (1.0)"
+   ]
+  ],
+  "flow": "ID 별 since · 켜짐 · 마지막 참 시각 기억",
+  "ret": "DurationRule 객체",
+  "hdr": "class DurationRule: def __init__(self, name, on_sec=1.0, off_sec=1.0)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "DurationRule.update()": {
+  "role": "시각 t 에 조건이 참인 ID 집합을 넣고 이번에 생긴 start · end 사건을 받음",
+  "desc": [
+   "참인 ID 는 since 부터 on_sec 지나면 start",
+   "켜진 ID 가 off_sec 동안 안 나타나면 end (길이 = since ~ 처음 사라진 시각)"
+  ],
+  "args": [
+   [
+    "t",
+    "영상 시각 (초) = 프레임 번호 ÷ FPS"
+   ],
+   [
+    "active_keys",
+    "지금 조건이 참인 트랙 ID 집합"
+   ]
+  ],
+  "flow": "ID 별 상태 갱신 → 시작 · 끝 판정",
+  "ret": "이번 프레임의 사건 목록 (start · end)",
+  "hdr": "def update(self, t, active_keys)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "DurationRule.close()": {
+  "role": "영상이 끝날 때 아직 진행 중인 사건을 닫음",
+  "desc": [
+   "켜져 있는 ID 마다 end 사건을 만든다"
+  ],
+  "args": [
+   [
+    "t",
+    "마지막 시각 (초)"
+   ]
+  ],
+  "flow": "켜진 ID 순회 → end",
+  "ret": "남은 사건의 end 목록",
+  "hdr": "def close(self, t)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "EventLog()": {
+  "role": "사건을 CSV 에 덧붙이고 스냅샷을 저장하는 기록기",
+  "desc": [
+   "열: time_s · kind · rule · track_id · duration_s · snapshot",
+   "`'a'` 로 덧붙이므로 중간에 죽어도 그때까지 남음"
+  ],
+  "args": [
+   [
+    "csv_path",
+    "events.csv 경로"
+   ],
+   [
+    "snap_dir",
+    "스냅샷 폴더"
+   ]
+  ],
+  "flow": "생성 시 헤더 준비 → `log` 로 한 줄씩",
+  "ret": "EventLog 객체",
+  "hdr": "class EventLog: def __init__(self, csv_path, snap_dir)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "EventLog.log()": {
+  "role": "사건 한 줄을 CSV 에 덧붙이고, start 면 그 순간 화면을 jpg 로 저장",
+  "desc": [
+   "스냅샷 이름 `evt_0001_zone-loading_id3.jpg` (`:` → `-`)"
+  ],
+  "args": [
+   [
+    "ev",
+    "사건 (kind · rule · track_id · time_s · duration_s)"
+   ],
+   [
+    "frame",
+    "그 순간 그려진 화면 (start 일 때 저장)"
+   ]
+  ],
+  "flow": "CSV append → start 면 jpg 저장",
+  "ret": "None (파일에 기록)",
+  "hdr": "def log(self, ev, frame=None)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "Alarm()": {
+  "role": "경보 판단기 — 같은 규칙의 경보를 쿨다운으로 줄임",
+  "desc": [
+   "규칙마다 마지막 경보 시각을 기억"
+  ],
+  "args": [
+   [
+    "cooldown_sec",
+    "마지막 경보 뒤 이 시간 안엔 다시 안 울림 (10.0)"
+   ]
+  ],
+  "flow": "생성 후 `should_ring` 으로 판단",
+  "ret": "Alarm 객체",
+  "hdr": "class Alarm: def __init__(self, cooldown_sec=10.0)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "Alarm.should_ring()": {
+  "role": "시작 사건이 경보를 울릴지 판단 (쿨다운 안이면 False)",
+  "desc": [
+   "울리면 그 규칙의 마지막 경보 시각을 갱신"
+  ],
+  "args": [
+   [
+    "ev",
+    "사건 — start 만 대상"
+   ]
+  ],
+  "flow": "규칙의 마지막 경보 시각 비교",
+  "ret": "bool",
+  "hdr": "def should_ring(self, ev)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "GpioAlarm()": {
+  "role": "40핀 7번 핀(PQ.06)으로 LED · 부저를 켜는 경보 출력 — 못 쓰면 콘솔 🔔 로 대신",
+  "desc": [
+   "gpiod 도구 · 권한 · 핀 이름 문제면 멈추지 않고 콘솔 한 줄"
+  ],
+  "args": [
+   [
+    "line",
+    "핀 이름 (PQ.06)"
+   ],
+   [
+    "on_sec",
+    "한 번에 켜 두는 시간 (1.0)"
+   ],
+   [
+    "enabled",
+    "False 면 항상 콘솔로"
+   ]
+  ],
+  "flow": "생성 시 gpiofind 로 핀 확인",
+  "ret": "GpioAlarm 객체 (`ring` · `test`)",
+  "hdr": "class GpioAlarm: def __init__(self, line=\"PQ.06\", on_sec=1.0, enabled=True)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "GpioAlarm.ring()": {
+  "role": "스레드로 핀을 on_sec 동안 HIGH — 영상 루프를 멈추지 않음",
+  "desc": [
+   "이미 울리는 중이면 겹치지 않게 건너뜀"
+  ],
+  "args": [
+   [
+    "label",
+    "콘솔 대체 시 찍을 글자"
+   ]
+  ],
+  "flow": "스레드 시작 → HIGH → 대기 → LOW",
+  "ret": "None",
+  "hdr": "def ring(self, label=\"\")",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "SafetyPipeline()": {
+  "role": "추적 · 짝짓기 · 구역 · 규칙을 묶은 한 프레임 처리기",
+  "desc": [
+   "config 의 tracker · ppe · zones · rules 로 부품을 만든다"
+  ],
+  "args": [
+   [
+    "cfg",
+    "config.yaml 의 v0.6 설정"
+   ],
+   [
+    "width, height",
+    "영상 크기 (구역 픽셀 변환용)"
+   ]
+  ],
+  "flow": "생성 시 부품 준비 → `step` 을 프레임마다",
+  "ret": "SafetyPipeline 객체",
+  "hdr": "class SafetyPipeline: def __init__(self, cfg, width, height)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "SafetyPipeline.step()": {
+  "role": "탐지 한 프레임을 추적 → 짝짓기 → 조건 → 규칙으로 한 바퀴 처리",
+  "desc": [
+   "no_helmet 조건 = head 인 ID, zone:이름 = 발이 구역 안인 ID",
+   "각 규칙의 `DurationRule.update` 로 사건 수집"
+  ],
+  "args": [
+   [
+    "dets",
+    "이번 프레임의 탐지"
+   ],
+   [
+    "t",
+    "영상 시각 (초)"
+   ]
+  ],
+  "flow": "Tracker.update → assign_ppe → 조건 → 규칙",
+  "ret": "트랙 · 착용 상태 · 진행 중 조건 · 사건",
+  "hdr": "def step(self, dets, t)",
+  "kind": "메서드",
+  "origin": "직접 만듦"
+ },
+ "ReplayDetector()": {
+  "role": "미리 저장한 탐지(dets json) 를 프레임마다 돌려주는 Detector 대용",
+  "desc": [
+   "`detect()` 를 부를 때마다 다음 프레임의 탐지 — GPU · 엔진 없이 규칙 시험"
+  ],
+  "args": [
+   [
+    "path",
+    "dets_v03.json 경로"
+   ],
+   [
+    "video",
+    "영상 이름 (예: store_cam)"
+   ],
+   [
+    "conf",
+    "점수 하한 (0.10)"
+   ]
+  ],
+  "flow": "json 읽기 → `detect()` 마다 다음 프레임",
+  "ret": "ReplayDetector 객체",
+  "hdr": "class ReplayDetector: def __init__(self, path, video, conf=0.10)",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "draw_safety()": {
+  "role": "구역 · 트랙 ID · 착용 상태 · 진행 중 경보 띠를 프레임 위에 그림",
+  "desc": [
+   "head 는 빨강 · helmet 초록 · unknown 회색"
+  ],
+  "args": [
+   [
+    "frame",
+    "원본 프레임"
+   ],
+   [
+    "tracks",
+    "트랙 목록"
+   ],
+   [
+    "ppe",
+    "{ID: 상태}"
+   ],
+   [
+    "zones",
+    "Zone 목록"
+   ],
+   [
+    "active",
+    "진행 중인 경보"
+   ],
+   [
+    "info",
+    "화면에 적을 글"
+   ]
+  ],
+  "flow": "복사본에 구역 · 상자 · 띠 그리기",
+  "ret": "그려진 프레임",
+  "hdr": "def draw_safety(frame, tracks, ppe, zones, active, info=\"\")"
+ },
+ "run_safety()": {
+  "role": "v0.6 제품 루프 — 탐지 → pipeline.step → 경보 · 기록 → 그리기 → 저장",
+  "desc": [
+   "`gpio` 가 있으면 경보 때 LED · 부저도 켠다"
+  ],
+  "args": [
+   [
+    "src",
+    "VideoSource"
+   ],
+   [
+    "detector",
+    "Detector 또는 ReplayDetector"
+   ],
+   [
+    "pipeline",
+    "SafetyPipeline"
+   ],
+   [
+    "events",
+    "EventLog"
+   ],
+   [
+    "alarm",
+    "Alarm"
+   ],
+   [
+    "out_path",
+    "결과 영상 경로"
+   ],
+   [
+    "gpio",
+    "GpioAlarm (선택)"
+   ]
+  ],
+  "flow": "프레임 읽기 → 탐지 → step → 기록 · 경보 → 그리기 → 쓰기",
+  "ret": "결과 요약 (프레임 수 · 사건 수 · 경보 수)",
+  "hdr": "def run_safety(src, detector, pipeline, events, alarm, out_path=None, max_frames=None, timer=None, label=\"\", gpio=None)"
+ }
+}
