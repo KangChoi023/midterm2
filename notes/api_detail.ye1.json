@@ -1,0 +1,552 @@
+{
+ "cv2.VideoCapture()": {
+  "role": "영상 파일(또는 카메라)을 열어 읽기 손잡이(`cap`)를 돌려줌",
+  "desc": [
+   "`cap.set` 으로 위치, `cap.read` 로 읽기, `cap.release` 로 닫기",
+   "경로가 틀려도 오류 없이 열리지 않은 객체가 돌아온다 — `cap.isOpened()` 로 확인"
+  ],
+  "args": [
+   [
+    "filename",
+    "영상 파일 경로 (문자열)"
+   ]
+  ],
+  "flow": "파일 → 읽기 손잡이",
+  "ret": "VideoCapture 객체",
+  "hdr": "import cv2"
+ },
+ "cap.read()": {
+  "role": "다음 프레임 한 장 읽기",
+  "desc": [
+   "값 두 개를 돌려준다: `ok`(성공 여부) · `frame`(사진)",
+   "실패해도 오류가 없다 — 영상 끝이면 `ok=False, frame=None`"
+  ],
+  "args": [],
+  "flow": "다음 장 → (ok, frame)",
+  "ret": "(bool, BGR 배열 또는 None)",
+  "hdr": "import cv2",
+  "kind": "메서드"
+ },
+ "YOLO()": {
+  "role": "학습된 YOLO 모델 파일(`.pt`)을 불러옴",
+  "desc": [
+   "`yolo26n.pt` 처럼 이름만 주면 처음에 내려받는다",
+   "`.predict()` · `.train()` 으로 이어 쓴다"
+  ],
+  "args": [
+   [
+    "model",
+    "모델 파일 이름 · 경로"
+   ]
+  ],
+  "flow": "파일 → 모델 객체",
+  "ret": "YOLO 모델",
+  "hdr": "from ultralytics import YOLO",
+  "origin": "Ultralytics"
+ },
+ "yolo.predict()": {
+  "role": "프레임(들)을 넣어 탐지",
+  "desc": [
+   "사진 여러 장을 한 번에 넣을 수 있어 결과가 리스트 → 한 장이면 `[0]`",
+   "`nms=False` 가 YOLO26 의 one-to-one(NMS-free) 헤드"
+  ],
+  "args": [
+   [
+    "source",
+    "프레임(BGR 배열) · 경로"
+   ],
+   [
+    "conf",
+    "이 점수 이상만 남김 (기본 0.25)"
+   ],
+   [
+    "classes",
+    "남길 클래스 번호 리스트 (`[0]` = 사람)"
+   ],
+   [
+    "nms",
+    "False 면 NMS 없이 (YOLO26)"
+   ],
+   [
+    "device",
+    "실행 장치 (cpu · 0)"
+   ],
+   [
+    "verbose",
+    "False 면 긴 로그 숨김"
+   ]
+  ],
+  "flow": "전처리(letterbox) → 모델 → 후처리 → Results",
+  "ret": "Results 리스트",
+  "hdr": "from ultralytics import YOLO",
+  "kind": "메서드"
+ },
+ "get_frame()": {
+  "role": "영상에서 원하는 번호의 프레임 한 장 꺼내기",
+  "desc": [
+   "열기 → 위치 옮기기 → 읽기 → 닫기",
+   "`ok` 가 False 면 `ValueError` — 오류 없는 `read()` 의 빈틈을 막는다"
+  ],
+  "args": [
+   [
+    "video_path",
+    "영상 경로"
+   ],
+   [
+    "index",
+    "꺼낼 프레임 번호"
+   ]
+  ],
+  "flow": "VideoCapture → set → read → release",
+  "ret": "BGR 프레임 (432, 768, 3)",
+  "hdr": "def get_frame(video_path, index)",
+  "origin": "직접 만듦"
+ },
+ "r.boxes.xyxy": {
+  "role": "찾은 상자들의 꼭짓점 좌표 (N × 4)",
+  "desc": [
+   "`(x1, y1, x2, y2)` 픽셀 — 너비 = x2 − x1",
+   "GPU 에 있을 수 있어 `.cpu().numpy()` 로 옮긴다 (`conf` · `cls` 도 같음)",
+   "중심 · 크기 형식은 `r.boxes.xywh` · 0 ~ 1 정규화는 `xywhn`"
+  ],
+  "args": [],
+  "flow": "Results.boxes 의 한 속성",
+  "ret": "텐서 (N, 4)",
+  "hdr": "from ultralytics import YOLO",
+  "kind": "속성"
+ },
+ "r.names": {
+  "role": "클래스 번호 → 이름 표 (딕셔너리)",
+  "desc": [
+   "`r.names[int(c)]` — `c` 는 소수로 들어 있어 `int` 필요",
+   "COCO: 0 person · 1 bicycle · 2 car …"
+  ],
+  "args": [],
+  "flow": "번호 → 이름",
+  "ret": "{0: 'person', …}",
+  "hdr": "from ultralytics import YOLO",
+  "kind": "속성"
+ },
+ "r.speed": {
+  "role": "단계별 처리 시간(ms) 딕셔너리",
+  "desc": [
+   "`preprocess` · `inference` · `postprocess`",
+   "NMS-free 라 `postprocess` 가 아주 짧다"
+  ],
+  "args": [],
+  "flow": "Results 속성",
+  "ret": "{'preprocess': …, 'inference': …, 'postprocess': …}",
+  "hdr": "from ultralytics import YOLO",
+  "kind": "속성"
+ },
+ "Tensor.numel()": {
+  "role": "텐서의 원소 개수",
+  "desc": [
+   "`sum(p.numel() for p in model.parameters())` 로 파라미터 수 세기"
+  ],
+  "args": [],
+  "flow": "원소 수",
+  "ret": "정수",
+  "hdr": "import torch",
+  "kind": "메서드"
+ },
+ "measure()": {
+  "role": "모델 하나의 크기와 속도를 한 번에 재는 함수",
+  "desc": [
+   "warm-up 3번 후 5번 재서 추론 시간 중앙값 (`r.speed[\"inference\"]`)",
+   "파라미터는 predict 전에 센다 — 같은 프레임에서 n 과 s 를 비교"
+  ],
+  "args": [
+   [
+    "model_path",
+    "모델 파일 이름 (\"yolo26n.pt\")"
+   ],
+   [
+    "frame",
+    "BGR 프레임"
+   ]
+  ],
+  "flow": "불러오기 → 파라미터 세기 → warm-up → 5번 재기",
+  "ret": "{model, params_M, infer_ms, n_det}",
+  "hdr": "def measure(model_path, frame)",
+  "origin": "직접 만듦"
+ },
+ "e2e_filter()": {
+  "role": "one-to-one 출력 `(1, 300, 6)` 에서 conf 이상인 물체만 골라냄",
+  "desc": [
+   "4번 열(점수) ≥ conf 인 줄만 — NMS 필요 없음",
+   "좌표는 letterbox 640 기준",
+   "Day 4 · 5 의 TensorRT 출력에 그대로 쓴다"
+  ],
+  "args": [
+   [
+    "out",
+    "one-to-one 출력 텐서 (1, 300, 6)"
+   ],
+   [
+    "conf",
+    "기준 점수"
+   ],
+   [
+    "names",
+    "클래스 이름 딕셔너리"
+   ]
+  ],
+  "flow": "out[0] → 점수 열로 거르기 → 딕셔너리 리스트",
+  "ret": "[{name, conf, xyxy}, …]",
+  "hdr": "def e2e_filter(out, conf, names)",
+  "origin": "직접 만듦"
+ },
+ "torchvision.ops.batched_nms()": {
+  "role": "클래스별로 NMS 를 한 번에 수행",
+  "desc": [
+   "IoU 가 `iou_threshold` 이상인 같은 클래스 상자 중 점수가 가장 높은 것만 남김"
+  ],
+  "args": [
+   [
+    "boxes",
+    "상자 (N, 4) xyxy"
+   ],
+   [
+    "scores",
+    "점수 (N,)"
+   ],
+   [
+    "idxs",
+    "클래스 번호 (N,)"
+   ],
+   [
+    "iou_threshold",
+    "이 IoU 이상이면 같은 물체 (0.7)"
+   ]
+  ],
+  "flow": "점수 순 → 겹침 제거",
+  "ret": "남길 인덱스",
+  "hdr": "import torchvision",
+  "origin": "TorchVision"
+ },
+ "cv2.copyMakeBorder()": {
+  "role": "사진 둘레를 색으로 채워 넓힘",
+  "desc": [
+   "letterbox 에서 위아래(또는 좌우)에 회색(114) 띠 추가"
+  ],
+  "args": [
+   [
+    "src",
+    "사진"
+   ],
+   [
+    "top, bottom, left, right",
+    "각 방향으로 늘릴 픽셀"
+   ],
+   [
+    "borderType",
+    "`cv2.BORDER_CONSTANT` (한 가지 색)"
+   ],
+   [
+    "value",
+    "채울 색 (114, 114, 114)"
+   ]
+  ],
+  "flow": "사진 + 테두리",
+  "ret": "넓어진 사진",
+  "hdr": "import cv2"
+ },
+ "avg_count()": {
+  "role": "여러 프레임의 평균 탐지 개수 (conf · classes 를 바꿔 가며 비교)",
+  "desc": [
+   "프레임마다 `predict(conf, classes, nms=False)` 후 `len(r.boxes)` 의 평균"
+  ],
+  "args": [
+   [
+    "model",
+    "YOLO 모델"
+   ],
+   [
+    "frames",
+    "프레임 리스트"
+   ],
+   [
+    "conf",
+    "기준 점수"
+   ],
+   [
+    "classes",
+    "남길 클래스 (None 이면 전부)"
+   ]
+  ],
+  "flow": "프레임마다 탐지 → 개수 모아 평균",
+  "ret": "float",
+  "hdr": "def avg_count(model, frames, conf, classes=None)",
+  "origin": "직접 만듦"
+ },
+ "%%writefile": {
+  "role": "Colab 셀 내용을 실행하지 않고 파일로 저장하는 셀 매직",
+  "desc": [
+   "`-a` 를 붙이면 파일 끝에 덧붙임 (한 파일을 여러 셀로)",
+   "제품 `.py` 파일을 노트북에서 만들 때"
+  ],
+  "args": [
+   [
+    "경로",
+    "저장할 파일 경로 (폴더가 있어야 함)"
+   ]
+  ],
+  "flow": "셀 내용 → 파일",
+  "ret": "없음 (파일 생성)",
+  "hdr": "셀 첫 줄에 쓴다"
+ },
+ "load()": {
+  "role": "`.py` 모듈을 (다시) 불러오는 환경 셀의 함수",
+  "desc": [
+   "파이썬은 import 한 파일을 기억하므로 고친 뒤에는 `load()` 로 다시 불러야 새 내용이 쓰인다"
+  ],
+  "args": [
+   [
+    "modname",
+    "모듈 이름 (\"safetycam.detector\")"
+   ]
+  ],
+  "flow": "파일 → 모듈",
+  "ret": "모듈 객체",
+  "hdr": "환경 셀에 정의됨",
+  "origin": "직접 만듦"
+ },
+ "Detection": {
+  "role": "탐지 결과 하나를 담는 frozen dataclass (`safetycam/detector.py`)",
+  "desc": [
+   "필드: `xyxy` · `cls` · `name` · `conf`",
+   "`wh` = (x2−x1, y2−y1), `foot` = ((x1+x2)/2, y2) — `@property`",
+   "값을 바꾸면 `FrozenInstanceError`"
+  ],
+  "args": [
+   [
+    "xyxy",
+    "(x1, y1, x2, y2) 픽셀"
+   ],
+   [
+    "cls",
+    "클래스 번호"
+   ],
+   [
+    "name",
+    "클래스 이름"
+   ],
+   [
+    "conf",
+    "점수 0 ~ 1"
+   ]
+  ],
+  "flow": "필드 → 자동 생성자 · wh · foot",
+  "ret": "Detection 객체",
+  "hdr": "from safetycam.detector import Detection",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "Detector": {
+  "role": "프레임을 넣으면 `Detection` 목록을 돌려주는 탐지기 (`safetycam/detector.py`)",
+  "desc": [
+   "`__init__` 은 만들 때 한 번 모델을 불러오고 설정 저장, `detect(frame)` 은 프레임마다",
+   "겉(약속)이 같으면 속을 TensorRT 로 바꿔도 영상 루프는 그대로"
+  ],
+  "args": [
+   [
+    "model_path",
+    "모델 파일"
+   ],
+   [
+    "conf",
+    "기준 점수 (기본 0.25)"
+   ],
+   [
+    "classes",
+    "남길 클래스 리스트"
+   ],
+   [
+    "device",
+    "실행 장치"
+   ]
+  ],
+  "flow": "모델 불러오기 → detect → Detection 목록",
+  "ret": "Detector 객체",
+  "hdr": "from safetycam.detector import Detector",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "cv2.rectangle()": {
+  "role": "사각형 그리기",
+  "desc": [
+   "두께 −1 이면 안을 채운다 — 라벨 배경",
+   "좌표는 정수여야 한다",
+   "색은 (B, G, R)"
+  ],
+  "args": [
+   [
+    "img",
+    "그릴 그림"
+   ],
+   [
+    "pt1, pt2",
+    "왼쪽 위 · 오른쪽 아래 꼭짓점"
+   ],
+   [
+    "color",
+    "(B, G, R)"
+   ],
+   [
+    "thickness",
+    "선 두께 (−1 = 채우기)"
+   ]
+  ],
+  "flow": "그림에 직접 그림",
+  "ret": "그린 그림",
+  "hdr": "import cv2"
+ },
+ "cv2.putText()": {
+  "role": "글자 쓰기",
+  "desc": [
+   "`(x, y)` 는 글자 **왼쪽 아래**(기준선)",
+   "한글은 기본 글꼴로 안 써진다"
+  ],
+  "args": [
+   [
+    "img",
+    "그림"
+   ],
+   [
+    "text",
+    "글자"
+   ],
+   [
+    "org",
+    "(x, y)"
+   ],
+   [
+    "fontFace",
+    "글꼴 (`cv2.FONT_HERSHEY_SIMPLEX`)"
+   ],
+   [
+    "fontScale",
+    "크기"
+   ],
+   [
+    "color",
+    "(B, G, R)"
+   ],
+   [
+    "thickness",
+    "두께"
+   ]
+  ],
+  "flow": "그림에 직접 씀",
+  "ret": "그린 그림",
+  "hdr": "import cv2"
+ },
+ "draw_detections()": {
+  "role": "상자 · 라벨을 원본 복사본에 그려 돌려줌 (`safetycam/draw.py`)",
+  "desc": [
+   "상자 테두리 → 라벨 배경(채우기) → 흰 글자, 선택 `info` 는 왼쪽 위에",
+   "원본은 그대로"
+  ],
+  "args": [
+   [
+    "frame",
+    "원본 프레임"
+   ],
+   [
+    "dets",
+    "Detection 목록"
+   ],
+   [
+    "info",
+    "왼쪽 위에 쓸 글자"
+   ]
+  ],
+  "flow": "copy → 상자 → 라벨",
+  "ret": "그려진 프레임",
+  "hdr": "def draw_detections(frame, dets, info=\"\")",
+  "origin": "직접 만듦"
+ },
+ "run_video()": {
+  "role": "영상 루프 전체 — 읽기 → 탐지 → 그리기 → 저장 (`safetycam/app.py`)",
+  "desc": [
+   "프레임마다 `{\"frame\": 번호, \"people\": 사람 수}` 를 기록",
+   "`timer` 로 단계별 시간 재기 (기본은 아무것도 안 재는 `NullTimer`)"
+  ],
+  "args": [
+   [
+    "source",
+    "입력 영상"
+   ],
+   [
+    "out_path",
+    "결과 영상 경로"
+   ],
+   [
+    "detector",
+    "Detector"
+   ],
+   [
+    "max_frames",
+    "처리할 최대 프레임 수"
+   ],
+   [
+    "timer",
+    "StageTimer (7교시)"
+   ]
+  ],
+  "flow": "열기 → 루프 → release",
+  "ret": "log 리스트",
+  "hdr": "def run_video(source, out_path, detector, max_frames=None, timer=None)",
+  "origin": "직접 만듦"
+ },
+ "yaml.safe_load()": {
+  "role": "YAML 설정 파일 → 파이썬 딕셔너리",
+  "desc": [
+   "`safe_` 는 위험한 명령이 숨은 파일을 막는 안전한 방식",
+   "`Detector(**cfg[\"detector\"])` 로 이름=값 인자로 풀어 넘긴다"
+  ],
+  "args": [
+   [
+    "stream",
+    "열린 파일 (또는 YAML 글)"
+   ]
+  ],
+  "flow": "글 → 딕셔너리",
+  "ret": "dict",
+  "hdr": "import yaml"
+ },
+ "StageTimer": {
+  "role": "단계 이름별 시간을 ms 로 쌓는 측정기 (`safetycam/timer.py`)",
+  "desc": [
+   "`with timer(\"detect\"):` 블록에 들어갈 때 · 나올 때 시계",
+   "`summary()` 는 단계별 mean · p95 표, `fps()` 는 1000 ÷ (평균의 합)"
+  ],
+  "args": [],
+  "flow": "with → records[이름] 에 ms 추가",
+  "ret": "StageTimer 객체",
+  "hdr": "from safetycam.timer import StageTimer",
+  "kind": "클래스",
+  "origin": "직접 만듦"
+ },
+ "np.percentile()": {
+  "role": "백분위수 — p95 는 \"95% 가 이 값 이하\"",
+  "desc": [
+   "두 번째 인자는 0 ~ 100 (0.95 아님)",
+   "가끔 느린 프레임(끊김)을 잡는다"
+  ],
+  "args": [
+   [
+    "a",
+    "값 목록"
+   ],
+   [
+    "q",
+    "백분위 (95)"
+   ]
+  ],
+  "flow": "정렬 → 95% 위치 값",
+  "ret": "float",
+  "hdr": "import numpy as np"
+ }
+}
