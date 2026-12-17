@@ -52,6 +52,8 @@ SUBJECTS = [
          note='QP_day{d}.md', anim='QP-day{d}/animation.html'),
     dict(id='ye', name='YOLO · SafetyCam Edge', short='YE', days=6, flow='YOLO26 으로 사람 탐지 · SafetyCam Edge 만들기',
          lecture=['YE-day{d}/YE_Day{d}_lecture.ipynb', 'YE-day{d}/YE_Day{d}_guide.html'], ws='YE-day{d}/review_quiz.html', note='YE_day{d}.md', anim='YE-day{d}/animation.html'),
+    dict(id='ys', name='시퀀스 특강', short='YS', days=1, flow='RNN → LSTM → Attention → Transformer 로 1초 뒤 위치 예측',
+         lecture='YE-seq/YE_Seq_lecture.ipynb', ws='YE-seq/review_quiz.html', note='YS_day{d}.md', anim='YE-seq/animation.html'),
 ]
 
 def campus_path(pat, d):
@@ -257,7 +259,7 @@ LIB_NAME = {'torch_pruning': 'torch-pruning', 'onnxruntime': 'ONNX Runtime', 'to
 def func_origin(sid, name, detail=None):
     """'직접 만듦' · '라이브러리 이름' · '' (모름 — 틀리게 붙이느니 비운다). 노트북 과목만."""
     if detail and detail.get('origin'): return detail['origin']       # api_detail 에서 직접 지정 (판정이 틀렸을 때)
-    if sid not in ('nn', 'vb', 'ot', 'qp', 'ye'): return ''
+    if sid not in ('nn', 'vb', 'ot', 'qp', 'ye', 'ys'): return ''
     n = re.sub(r'[`*]', '', name).strip()
     base = re.split(r'[(\s]', n)[0].rstrip('.')
     first, last = base.split('.')[0], base.split('.')[-1]
@@ -490,7 +492,7 @@ GUIDE_HIT = set()
 
 # ---- 함수 · 명령의 종류 (말풍선 오른쪽 위 표시) ----
 # 이름 모양으로 판별한다. 틀린 것은 api_detail 의 "kind" 로 고친다 (예: {"Tensor.zero_grad()": {"kind": "메서드", …}}).
-PY_SUBJ = {'nn', 'vb', 'ot', 'qp', 'ye', 'py'}
+PY_SUBJ = {'nn', 'vb', 'ot', 'qp', 'ye', 'ys', 'py'}
 C_SUBJ = {'c', 'mcu'}
 PY_MODULES = {'np', 'numpy', 'torch', 'F', 'nn', 'cv2', 'os', 'ort', 'onnx', 'onnxruntime', 'plt', 'pd', 'tp', 'mtq', 'mto',
               'trt', 'time', 'json', 're', 'math', 'random', 'sys', 'copy', 'torchvision', 'collections', 'csv', 'pathlib',
