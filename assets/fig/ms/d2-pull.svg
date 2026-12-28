@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 270" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="270" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">풀다운 · 풀업 — 버튼을 놓았을 때의 값을 저항이 정해 준다</text>
+<text x="165.0" y="52.0" font-size="14" fill="#0284c7" text-anchor="middle" font-weight="700">풀다운</text>
+<text x="165.0" y="72.0" font-size="12.5" fill="#dc2626" text-anchor="middle">3.3V</text>
+<line x1="165.0" y1="77.0" x2="165.0" y2="90.0" stroke="#1e293b" stroke-width="2"/>
+<line x1="165.0" y1="134.0" x2="165.0" y2="164.0" stroke="#1e293b" stroke-width="2"/>
+<line x1="165.0" y1="208.0" x2="165.0" y2="220.0" stroke="#1e293b" stroke-width="2"/>
+<text x="165.0" y="235.0" font-size="12.5" fill="#64748b" text-anchor="middle">GND</text>
+<rect x="131.0" y="90.0" width="68.0" height="44.0" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="165.0" y="117.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">버튼</text>
+<rect x="131.0" y="164.0" width="68.0" height="44.0" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="165.0" y="191.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">저항</text>
+<circle cx="165.0" cy="149.0" r="4" fill="#1e293b" stroke="#1e293b" stroke-width="2"/>
+<line x1="165.0" y1="149.0" x2="227.0" y2="149.0" stroke="#1e293b" stroke-width="2"/>
+<text x="233.0" y="153.0" font-size="12.5" fill="#1e293b" text-anchor="start" font-weight="700">GPIO</text>
+<text x="165.0" y="256.0" font-size="12.5" fill="#0284c7" text-anchor="middle">놓음 0V (LOW)  ·  누름 3.3V (HIGH)</text>
+<text x="515.0" y="52.0" font-size="14" fill="#d97706" text-anchor="middle" font-weight="700">풀업</text>
+<text x="515.0" y="72.0" font-size="12.5" fill="#dc2626" text-anchor="middle">3.3V</text>
+<line x1="515.0" y1="77.0" x2="515.0" y2="90.0" stroke="#1e293b" stroke-width="2"/>
+<line x1="515.0" y1="134.0" x2="515.0" y2="164.0" stroke="#1e293b" stroke-width="2"/>
+<line x1="515.0" y1="208.0" x2="515.0" y2="220.0" stroke="#1e293b" stroke-width="2"/>
+<text x="515.0" y="235.0" font-size="12.5" fill="#64748b" text-anchor="middle">GND</text>
+<rect x="481.0" y="90.0" width="68.0" height="44.0" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="515.0" y="117.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">저항</text>
+<rect x="481.0" y="164.0" width="68.0" height="44.0" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="515.0" y="191.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">버튼</text>
+<circle cx="515.0" cy="149.0" r="4" fill="#1e293b" stroke="#1e293b" stroke-width="2"/>
+<line x1="515.0" y1="149.0" x2="577.0" y2="149.0" stroke="#1e293b" stroke-width="2"/>
+<text x="583.0" y="153.0" font-size="12.5" fill="#1e293b" text-anchor="start" font-weight="700">GPIO</text>
+<text x="515.0" y="256.0" font-size="12.5" fill="#d97706" text-anchor="middle">놓음 3.3V (HIGH)  ·  누름 0V (LOW)</text>
+</svg>

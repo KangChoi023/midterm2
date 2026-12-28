@@ -54,6 +54,9 @@ SUBJECTS = [
          lecture=['YE-day{d}/YE_Day{d}_lecture.ipynb', 'YE-day{d}/YE_Day{d}_guide.html'], ws='YE-day{d}/review_quiz.html', note='YE_day{d}.md', anim='YE-day{d}/animation.html'),
     dict(id='ys', name='시퀀스 특강', short='YS', days=1, flow='RNN → LSTM → Attention → Transformer 로 1초 뒤 위치 예측',
          lecture='YE-seq/YE_Seq_lecture.ipynb', ws='YE-seq/review_quiz.html', note='YS_day{d}.md', anim='YE-seq/animation.html'),
+    # 교안(PDF)은 AI_CAMPUS 에 없다 — 노트만 있는 과목이라 경로는 비워 둔 자리 (파일이 없으면 빌드가 건너뛴다)
+    dict(id='ms', name='Multisensor', short='MS', days=7, flow='라즈베리파이로 센서 읽기 → 데이터 모으기 → 센서 AI',
+         lecture='Multisensor-day{d}/lecture.html', ws='Multisensor-day{d}/worksheet.html', note='MS_day{d}.md', anim='Multisensor-day{d}/animation.html'),
 ]
 
 def campus_path(pat, d):
@@ -492,7 +495,7 @@ GUIDE_HIT = set()
 
 # ---- 함수 · 명령의 종류 (말풍선 오른쪽 위 표시) ----
 # 이름 모양으로 판별한다. 틀린 것은 api_detail 의 "kind" 로 고친다 (예: {"Tensor.zero_grad()": {"kind": "메서드", …}}).
-PY_SUBJ = {'nn', 'vb', 'ot', 'qp', 'ye', 'ys', 'py'}
+PY_SUBJ = {'nn', 'vb', 'ot', 'qp', 'ye', 'ys', 'ms', 'py'}
 C_SUBJ = {'c', 'mcu'}
 PY_MODULES = {'np', 'numpy', 'torch', 'F', 'nn', 'cv2', 'os', 'ort', 'onnx', 'onnxruntime', 'plt', 'pd', 'tp', 'mtq', 'mto',
               'trt', 'time', 'json', 're', 'math', 'random', 'sys', 'copy', 'torchvision', 'collections', 'csv', 'pathlib',

@@ -1,0 +1,12 @@
+{
+"MPU6050()": {"role": "속도와 필터를 정해 센서 열기", "desc": ["with 로 열면 끝날 때 자동으로 닫힌다"], "args": [["address", "I2C 주소 (0x68)"], ["odr", "1초에 새 값을 만드는 횟수 (50)"], ["dlpf", "센서 안 저역통과 필터 단계 (4)"]], "flow": "열기 → data_ready → read_imu → 닫기", "ret": "센서 물건", "hdr": "from ria_mpu6050 import MPU6050", "kind": "클래스", "origin": "강의 제공 모듈"},
+"sensor.data_ready()": {"role": "새 값이 준비됐는지 확인", "desc": ["측정 전에 한 번 불러 남은 신호를 비운다", "기다림에는 시간 상한을 둔다"], "args": [], "flow": "신호 비우기 → 반복해서 확인 → 읽기", "ret": "True / False", "hdr": "from ria_mpu6050 import MPU6050", "kind": "메서드", "origin": "강의 제공 모듈"},
+"np.isfinite()": {"role": "정상 숫자인지 칸마다 확인", "desc": ["NaN 과 무한대면 False", ".all() 을 붙이면 전부 정상일 때만 True"], "args": [["data", "검사할 배열"]], "flow": "", "ret": "True / False 배열", "hdr": "import numpy as np", "kind": "함수", "origin": "NumPy"},
+"x.mean()": {"role": "평균", "desc": ["axis=0 이면 세로로 계산해 열마다 하나씩"], "args": [["axis", "0 = 열마다, 1 = 행마다, 없으면 전체"]], "flow": "", "ret": "배열 또는 숫자", "hdr": "import numpy as np", "kind": "메서드", "origin": "NumPy"},
+"x.std()": {"role": "표준편차 — 흩어진 정도", "desc": ["N 으로 나눈다. pandas 의 std 는 N − 1 로 나눠 값이 조금 다르다"], "args": [["axis", "0 = 열마다"]], "flow": "", "ret": "배열 또는 숫자", "hdr": "import numpy as np", "kind": "메서드", "origin": "NumPy"},
+"np.linalg.norm()": {"role": "벡터의 길이", "desc": ["제곱해서 더한 뒤 제곱근", "0.03, 0.04, 0 → 0.05"], "args": [["std[:3]", "길이를 구할 값들"]], "flow": "", "ret": "숫자 1개", "hdr": "import numpy as np", "kind": "함수", "origin": "NumPy"},
+"np.cov()": {"role": "공분산 행렬 — 축들이 함께 변하는 정도", "desc": ["한 줄에 축 하나가 오도록 .T 로 뒤집어 넣는다", "평균을 스스로 빼 주므로 중력처럼 일정한 값은 사라진다"], "args": [["acc.T", "3행(축) × 시점 배열"]], "flow": "", "ret": "3 × 3 행렬", "hdr": "import numpy as np", "kind": "함수", "origin": "NumPy"},
+"np.linalg.eigvalsh()": {"role": "대칭 행렬의 고유값", "desc": ["작은 것부터 정렬 → [-1] 이 가장 큰 값"], "args": [["cov", "공분산 행렬"]], "flow": "np.cov → eigvalsh → 가장 큰 값 ÷ 합", "ret": "고유값 배열", "hdr": "import numpy as np", "kind": "함수", "origin": "NumPy"},
+"np.split()": {"role": "같은 크기로 나누기", "desc": ["딱 나누어떨어지지 않으면 오류"], "args": [["x", "나눌 배열 (200행)"], ["2", "조각 수 → 100행씩"]], "flow": "", "ret": "배열 목록", "hdr": "import numpy as np", "kind": "함수", "origin": "NumPy"},
+"np.loadtxt()": {"role": "글자 파일을 숫자 배열로 읽기", "desc": ["열 이름 줄은 skiprows=1 로 건너뛴다"], "args": [["path", "파일 위치"], ["delimiter", "구분 문자"], ["skiprows", "건너뛸 줄 수"]], "flow": "", "ret": "2차원 배열", "hdr": "import numpy as np", "kind": "함수", "origin": "NumPy"}
+}

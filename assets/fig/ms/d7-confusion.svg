@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="300" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">혼동행렬 읽기 — 행은 실제, 열은 예측 (DT 4초 12개, 교안 결과)</text>
+<text x="170.0" y="60.0" font-size="12.5" fill="#64748b" text-anchor="middle">정지</text>
+<text x="252.0" y="60.0" font-size="12.5" fill="#64748b" text-anchor="middle">미세 진동</text>
+<text x="334.0" y="60.0" font-size="12.5" fill="#64748b" text-anchor="middle">직선 왕복</text>
+<text x="416.0" y="60.0" font-size="12.5" fill="#64748b" text-anchor="middle">원운동</text>
+<text x="120.0" y="94.0" font-size="12.5" fill="#64748b" text-anchor="end">정지</text>
+<rect x="131.0" y="68.0" width="78.0" height="44.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+<text x="170.0" y="96.0" font-size="16" fill="#1e293b" text-anchor="middle" font-weight="700">20</text>
+<rect x="213.0" y="68.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="252.0" y="96.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<rect x="295.0" y="68.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="334.0" y="96.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<rect x="377.0" y="68.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="416.0" y="96.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<text x="120.0" y="142.0" font-size="12.5" fill="#64748b" text-anchor="end">미세 진동</text>
+<rect x="131.0" y="116.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="170.0" y="144.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<rect x="213.0" y="116.0" width="78.0" height="44.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+<text x="252.0" y="144.0" font-size="16" fill="#1e293b" text-anchor="middle" font-weight="700">18</text>
+<rect x="295.0" y="116.0" width="78.0" height="44.0" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="334.0" y="144.0" font-size="16" fill="#1e293b" text-anchor="middle">2</text>
+<rect x="377.0" y="116.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="416.0" y="144.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<text x="120.0" y="190.0" font-size="12.5" fill="#64748b" text-anchor="end">직선 왕복</text>
+<rect x="131.0" y="164.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="170.0" y="192.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<rect x="213.0" y="164.0" width="78.0" height="44.0" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="252.0" y="192.0" font-size="16" fill="#1e293b" text-anchor="middle">3</text>
+<rect x="295.0" y="164.0" width="78.0" height="44.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+<text x="334.0" y="192.0" font-size="16" fill="#1e293b" text-anchor="middle" font-weight="700">21</text>
+<rect x="377.0" y="164.0" width="78.0" height="44.0" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="416.0" y="192.0" font-size="16" fill="#1e293b" text-anchor="middle">6</text>
+<text x="120.0" y="238.0" font-size="12.5" fill="#64748b" text-anchor="end">원운동</text>
+<rect x="131.0" y="212.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="170.0" y="240.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<rect x="213.0" y="212.0" width="78.0" height="44.0" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="252.0" y="240.0" font-size="16" fill="#1e293b" text-anchor="middle">0</text>
+<rect x="295.0" y="212.0" width="78.0" height="44.0" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.4"/>
+<text x="334.0" y="240.0" font-size="16" fill="#1e293b" text-anchor="middle">9</text>
+<rect x="377.0" y="212.0" width="78.0" height="44.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4"/>
+<text x="416.0" y="240.0" font-size="16" fill="#1e293b" text-anchor="middle" font-weight="700">31</text>
+<rect x="128.0" y="161.0" width="330.0" height="50.0" rx="6" fill="none" stroke="#0284c7" stroke-width="3"/>
+<rect x="292.0" y="64.0" width="84.0" height="200.0" rx="6" fill="none" stroke="#d97706" stroke-width="3"/>
+<text x="485.0" y="100.0" font-size="13.5" fill="#0284c7" text-anchor="start" font-weight="700">행 = 실제 직선 30개</text>
+<text x="485.0" y="120.0" font-size="13" fill="#1e293b" text-anchor="start">재현율 21 ÷ 30 = 70.0%</text>
+<text x="485.0" y="160.0" font-size="13.5" fill="#d97706" text-anchor="start" font-weight="700">열 = 직선이라 예측 32개</text>
+<text x="485.0" y="180.0" font-size="13" fill="#1e293b" text-anchor="start">정밀도 21 ÷ 32 = 65.6%</text>
+<text x="485.0" y="220.0" font-size="13.5" fill="#16a34a" text-anchor="start" font-weight="700">대각선 = 맞힌 것 90개</text>
+<text x="485.0" y="240.0" font-size="13" fill="#1e293b" text-anchor="start">정확도 90 ÷ 110 = 81.8%</text>
+</svg>
