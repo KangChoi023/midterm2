@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 210" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="210" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">가속도는 "속도가 변하는 정도", 각속도는 "도는 빠르기"</text>
+<rect x="30.0" y="48.0" width="180.0" height="142.0" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+<text x="120.0" y="74.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">가만히 두기</text>
+<text x="120.0" y="93.0" font-size="12" fill="#64748b" text-anchor="middle">+Z 가 위</text>
+<line x1="44.0" y1="106.0" x2="196.0" y2="106.0" stroke="#0284c7" stroke-width="1"/>
+<text x="120.0" y="134.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">az ≈ +1 g (중력)</text>
+<text x="120.0" y="160.0" font-size="12.5" fill="#64748b" text-anchor="middle">gx, gy, gz ≈ 0</text>
+<rect x="260.0" y="48.0" width="180.0" height="142.0" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+<text x="350.0" y="74.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">X축으로 밀기</text>
+<text x="350.0" y="93.0" font-size="12" fill="#64748b" text-anchor="middle">직선 왕복</text>
+<line x1="274.0" y1="106.0" x2="426.0" y2="106.0" stroke="#d97706" stroke-width="1"/>
+<text x="350.0" y="134.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">ax 가 크게 변함</text>
+<text x="350.0" y="160.0" font-size="12.5" fill="#64748b" text-anchor="middle">방향 바꿀 때 가장 큼</text>
+<rect x="490.0" y="48.0" width="180.0" height="142.0" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<text x="580.0" y="74.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">수평으로 돌리기</text>
+<text x="580.0" y="93.0" font-size="12" fill="#64748b" text-anchor="middle">제자리 회전</text>
+<line x1="504.0" y1="106.0" x2="656.0" y2="106.0" stroke="#16a34a" stroke-width="1"/>
+<text x="580.0" y="134.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">gz 가 크게 변함</text>
+<text x="580.0" y="160.0" font-size="12.5" fill="#64748b" text-anchor="middle">방향 따라 부호가 바뀜</text>
+</svg>

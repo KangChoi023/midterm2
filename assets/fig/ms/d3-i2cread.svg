@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="190" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">레지스터 읽기 — "몇 번 서랍" 을 먼저 말하고, 방향을 바꿔 받는다</text>
+<rect x="40.0" y="60.0" width="40.0" height="40.0" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="60.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">S</text>
+<text x="60.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">START</text>
+<rect x="84.0" y="60.0" width="92.0" height="40.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="130.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">0x53 + W</text>
+<text x="130.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">장치 주소</text>
+<rect x="180.0" y="60.0" width="24.0" height="40.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="192.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">A</text>
+<text x="192.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle"></text>
+<rect x="208.0" y="60.0" width="74.0" height="40.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="245.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">0x00</text>
+<text x="245.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">레지스터</text>
+<rect x="286.0" y="60.0" width="24.0" height="40.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="298.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">A</text>
+<text x="298.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle"></text>
+<rect x="314.0" y="60.0" width="62.0" height="40.0" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="345.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">Sr</text>
+<text x="345.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">다시 START</text>
+<rect x="380.0" y="60.0" width="92.0" height="40.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="426.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">0x53 + R</text>
+<text x="426.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">장치 주소</text>
+<rect x="476.0" y="60.0" width="24.0" height="40.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="488.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">A</text>
+<text x="488.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle"></text>
+<rect x="504.0" y="60.0" width="78.0" height="40.0" rx="4" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="543.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">0xE5</text>
+<text x="543.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">받은 값</text>
+<rect x="586.0" y="60.0" width="30.0" height="40.0" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="601.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">N</text>
+<text x="601.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">그만</text>
+<rect x="620.0" y="60.0" width="40.0" height="40.0" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="640.0" y="85.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">P</text>
+<text x="640.0" y="118.0" font-size="11" fill="#64748b" text-anchor="middle">STOP</text>
+<text x="350.0" y="150.0" font-size="12.5" fill="#64748b" text-anchor="middle">A = ACK (받았어요, 센서가 보냄)   ·   N = NACK (이제 그만, 라즈베리파이가 보냄)</text>
+<text x="350.0" y="172.0" font-size="13" fill="#1e293b" text-anchor="middle" font-weight="700">bus.read_byte_data(0x53, 0x00) 한 줄이 이 전부를 대신한다</text>
+</svg>

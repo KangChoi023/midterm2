@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 250" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="250" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">PWM — 주기는 10 ms 로 그대로, 켜 둔 비율만 바꾼다 (100 Hz)</text>
+<text x="20.0" y="74.0" font-size="15" fill="#0284c7" text-anchor="start" font-weight="700">25%</text>
+<polyline points="80.0,48.0 112.5,48.0 112.5,86.0 210.0,86.0 210.0,48.0 242.5,48.0 242.5,86.0 340.0,86.0 340.0,48.0 372.5,48.0 372.5,86.0 470.0,86.0" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="490.0" y="64.0" font-size="13" fill="#1e293b" text-anchor="start">켜진 시간 2.5 ms</text>
+<text x="490.0" y="83.0" font-size="13" fill="#64748b" text-anchor="start">평균 전압 (6V 모터) 1.5V</text>
+<text x="20.0" y="136.0" font-size="15" fill="#16a34a" text-anchor="start" font-weight="700">50%</text>
+<polyline points="80.0,110.0 145.0,110.0 145.0,148.0 210.0,148.0 210.0,110.0 275.0,110.0 275.0,148.0 340.0,148.0 340.0,110.0 405.0,110.0 405.0,148.0 470.0,148.0" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="490.0" y="126.0" font-size="13" fill="#1e293b" text-anchor="start">켜진 시간 5 ms</text>
+<text x="490.0" y="145.0" font-size="13" fill="#64748b" text-anchor="start">평균 전압 (6V 모터) 3V</text>
+<text x="20.0" y="198.0" font-size="15" fill="#d97706" text-anchor="start" font-weight="700">75%</text>
+<polyline points="80.0,172.0 177.5,172.0 177.5,210.0 210.0,210.0 210.0,172.0 307.5,172.0 307.5,210.0 340.0,210.0 340.0,172.0 437.5,172.0 437.5,210.0 470.0,210.0" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="490.0" y="188.0" font-size="13" fill="#1e293b" text-anchor="start">켜진 시간 7.5 ms</text>
+<text x="490.0" y="207.0" font-size="13" fill="#64748b" text-anchor="start">평균 전압 (6V 모터) 4.5V</text>
+<line x1="80.0" y1="230.0" x2="210.0" y2="230.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<line x1="210.0" y1="230.0" x2="80.0" y2="230.0" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="220.0" y="235.0" font-size="12.5" fill="#64748b" text-anchor="start">한 주기 T = 10 ms</text>
+</svg>

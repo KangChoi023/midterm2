@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 170" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="170" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">GPIO 입력이 전압을 0 과 1 로 읽는 기준</text>
+<rect x="60.0" y="52.0" width="140.6" height="52.0" rx="0" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="130.3" y="76.0" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700">LOW (0)</text>
+<text x="130.3" y="94.0" font-size="12" fill="#64748b" text-anchor="middle">0 ~ 0.8V</text>
+<rect x="200.6" y="52.0" width="210.9" height="52.0" rx="0" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="306.1" y="76.0" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700">보장 못 함</text>
+<text x="306.1" y="94.0" font-size="12" fill="#64748b" text-anchor="middle">0.8 ~ 2.0V</text>
+<rect x="411.5" y="52.0" width="228.5" height="52.0" rx="0" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="525.8" y="76.0" font-size="14" fill="#1e293b" text-anchor="middle" font-weight="700">HIGH (1)</text>
+<text x="525.8" y="94.0" font-size="12" fill="#64748b" text-anchor="middle">2.0 ~ 3.3V</text>
+<line x1="323.6" y1="128.0" x2="323.6" y2="108.0" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+<text x="323.6" y="144.0" font-size="12.5" fill="#dc2626" text-anchor="middle">1.5V: 0 일지 1 일지 모름</text>
+<line x1="499.4" y1="128.0" x2="499.4" y2="108.0" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+<text x="499.4" y="144.0" font-size="12.5" fill="#16a34a" text-anchor="middle">2.5V: 1 로 읽힘</text>
+</svg>

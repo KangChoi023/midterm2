@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="220" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">평균이 같은 20 ms 라도 간격은 다를 수 있다</text>
+<text x="50.0" y="65.0" font-size="13" fill="#0284c7" text-anchor="start" font-weight="700">기록 A — 고르다</text>
+<line x1="40.0" y1="95.0" x2="670.0" y2="95.0" stroke="#94a3b8" stroke-width="1.5"/>
+<circle cx="60.0" cy="95.0" r="7" fill="#0284c7" stroke="#0284c7" stroke-width="2"/>
+<text x="154.0" y="85.0" font-size="12.5" fill="#1e293b" text-anchor="middle">20 ms</text>
+<circle cx="248.0" cy="95.0" r="7" fill="#0284c7" stroke="#0284c7" stroke-width="2"/>
+<text x="342.0" y="85.0" font-size="12.5" fill="#1e293b" text-anchor="middle">20 ms</text>
+<circle cx="436.0" cy="95.0" r="7" fill="#0284c7" stroke="#0284c7" stroke-width="2"/>
+<text x="530.0" y="85.0" font-size="12.5" fill="#1e293b" text-anchor="middle">20 ms</text>
+<circle cx="624.0" cy="95.0" r="7" fill="#0284c7" stroke="#0284c7" stroke-width="2"/>
+<text x="50.0" y="140.0" font-size="13" fill="#d97706" text-anchor="start" font-weight="700">기록 B — 흔들린다 (지터)</text>
+<line x1="40.0" y1="170.0" x2="670.0" y2="170.0" stroke="#94a3b8" stroke-width="1.5"/>
+<circle cx="60.0" cy="170.0" r="7" fill="#d97706" stroke="#d97706" stroke-width="2"/>
+<text x="130.5" y="160.0" font-size="12.5" fill="#1e293b" text-anchor="middle">15 ms</text>
+<circle cx="201.0" cy="170.0" r="7" fill="#d97706" stroke="#d97706" stroke-width="2"/>
+<text x="318.5" y="160.0" font-size="12.5" fill="#1e293b" text-anchor="middle">25 ms</text>
+<circle cx="436.0" cy="170.0" r="7" fill="#d97706" stroke="#d97706" stroke-width="2"/>
+<text x="530.0" y="160.0" font-size="12.5" fill="#1e293b" text-anchor="middle">20 ms</text>
+<circle cx="624.0" cy="170.0" r="7" fill="#d97706" stroke="#d97706" stroke-width="2"/>
+<text x="350.0" y="208.0" font-size="12.5" fill="#64748b" text-anchor="middle">두 기록 모두 60 ms 동안 간격 3개 → 평균 20 ms</text>
+</svg>

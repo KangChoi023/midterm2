@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="190" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">UART 한 바이트 = 10칸 — 0x55 를 8N1 로 보낼 때</text>
+<polyline points="30.0,60.0 80.0,60.0 80.0,106.0 130.0,106.0 130.0,60.0 180.0,60.0 180.0,106.0 230.0,106.0 230.0,60.0 280.0,60.0 280.0,106.0 330.0,106.0 330.0,60.0 380.0,60.0 380.0,106.0 430.0,106.0 430.0,60.0 480.0,60.0 480.0,106.0 530.0,106.0 530.0,60.0 580.0,60.0 580.0,60.0 620.0,60.0" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="80.0" y1="52.0" x2="80.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="105.0" y="134.0" font-size="12" fill="#dc2626" text-anchor="middle" font-weight="700">Start</text>
+<text x="105.0" y="152.0" font-size="13" fill="#dc2626" text-anchor="middle">0</text>
+<line x1="130.0" y1="52.0" x2="130.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="155.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D0</text>
+<text x="155.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">1</text>
+<line x1="180.0" y1="52.0" x2="180.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="205.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D1</text>
+<text x="205.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">0</text>
+<line x1="230.0" y1="52.0" x2="230.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="255.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D2</text>
+<text x="255.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">1</text>
+<line x1="280.0" y1="52.0" x2="280.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="305.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D3</text>
+<text x="305.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">0</text>
+<line x1="330.0" y1="52.0" x2="330.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="355.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D4</text>
+<text x="355.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">1</text>
+<line x1="380.0" y1="52.0" x2="380.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="405.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D5</text>
+<text x="405.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">0</text>
+<line x1="430.0" y1="52.0" x2="430.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="455.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D6</text>
+<text x="455.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">1</text>
+<line x1="480.0" y1="52.0" x2="480.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="505.0" y="134.0" font-size="12" fill="#1e293b" text-anchor="middle">D7</text>
+<text x="505.0" y="152.0" font-size="13" fill="#1e293b" text-anchor="middle">0</text>
+<line x1="530.0" y1="52.0" x2="530.0" y2="114.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="555.0" y="134.0" font-size="12" fill="#16a34a" text-anchor="middle" font-weight="700">Stop</text>
+<text x="555.0" y="152.0" font-size="13" fill="#16a34a" text-anchor="middle">1</text>
+<text x="350.0" y="180.0" font-size="12.5" fill="#64748b" text-anchor="middle">한 칸 = 1 / 115200 초 = 8.68 µs   →   한 바이트 = 86.8 µs   →   1초에 최대 11,520 바이트</text>
+</svg>

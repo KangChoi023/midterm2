@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 210" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="210" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">2초마다 확인하면 그 사이의 짧은 누름은 놓친다</text>
+<text x="100.0" y="82.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">버튼</text>
+<text x="100.0" y="142.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">확인 시점</text>
+<polyline points="110.0,92.0 176.5,92.0 176.5,60.0 214.5,60.0 214.5,92.0 452.0,92.0 452.0,60.0 547.0,60.0 547.0,92.0 680.0,92.0" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="195.5" y="52.0" font-size="12" fill="#dc2626" text-anchor="middle">0.4초 누름</text>
+<text x="499.5" y="52.0" font-size="12" fill="#16a34a" text-anchor="middle">1초 누름</text>
+<line x1="110.0" y1="138.0" x2="680.0" y2="138.0" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="300.0" y1="66.0" x2="300.0" y2="130.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+<circle cx="300.0" cy="138.0" r="7" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="300.0" y="164.0" font-size="12" fill="#64748b" text-anchor="middle">2초</text>
+<text x="300.0" y="182.0" font-size="12" fill="#dc2626" text-anchor="middle">못 봄</text>
+<line x1="490.0" y1="66.0" x2="490.0" y2="130.0" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4,4"/>
+<circle cx="490.0" cy="138.0" r="7" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="490.0" y="164.0" font-size="12" fill="#64748b" text-anchor="middle">4초</text>
+<text x="490.0" y="182.0" font-size="12" fill="#16a34a" text-anchor="middle">눌림 확인</text>
+<line x1="680.0" y1="66.0" x2="680.0" y2="130.0" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+<circle cx="680.0" cy="138.0" r="7" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+<text x="680.0" y="164.0" font-size="12" fill="#64748b" text-anchor="middle">6초</text>
+<text x="680.0" y="182.0" font-size="12" fill="#dc2626" text-anchor="middle">못 봄</text>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 270" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="270" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">5겹 교차 검증 — 다섯 묶음이 한 번씩 시험지가 된다</text>
+<text x="110.0" y="82.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">1회차</text>
+<rect x="125.0" y="62.0" width="86.0" height="28.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+<text x="168.0" y="81.0" font-size="12.5" fill="#1e293b" text-anchor="middle" font-weight="700">평가</text>
+<rect x="217.0" y="62.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="260.0" y="81.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="309.0" y="62.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="352.0" y="81.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="401.0" y="62.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="444.0" y="81.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="493.0" y="62.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="536.0" y="81.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<text x="600.0" y="82.0" font-size="12.5" fill="#64748b" text-anchor="start">22개 예측</text>
+<text x="110.0" y="116.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">2회차</text>
+<rect x="125.0" y="96.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="168.0" y="115.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="217.0" y="96.0" width="86.0" height="28.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+<text x="260.0" y="115.0" font-size="12.5" fill="#1e293b" text-anchor="middle" font-weight="700">평가</text>
+<rect x="309.0" y="96.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="352.0" y="115.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="401.0" y="96.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="444.0" y="115.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="493.0" y="96.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="536.0" y="115.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<text x="600.0" y="116.0" font-size="12.5" fill="#64748b" text-anchor="start">22개 예측</text>
+<text x="110.0" y="150.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">3회차</text>
+<rect x="125.0" y="130.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="168.0" y="149.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="217.0" y="130.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="260.0" y="149.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="309.0" y="130.0" width="86.0" height="28.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+<text x="352.0" y="149.0" font-size="12.5" fill="#1e293b" text-anchor="middle" font-weight="700">평가</text>
+<rect x="401.0" y="130.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="444.0" y="149.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="493.0" y="130.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="536.0" y="149.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<text x="600.0" y="150.0" font-size="12.5" fill="#64748b" text-anchor="start">22개 예측</text>
+<text x="110.0" y="184.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">4회차</text>
+<rect x="125.0" y="164.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="168.0" y="183.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="217.0" y="164.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="260.0" y="183.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="309.0" y="164.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="352.0" y="183.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="401.0" y="164.0" width="86.0" height="28.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+<text x="444.0" y="183.0" font-size="12.5" fill="#1e293b" text-anchor="middle" font-weight="700">평가</text>
+<rect x="493.0" y="164.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="536.0" y="183.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<text x="600.0" y="184.0" font-size="12.5" fill="#64748b" text-anchor="start">22개 예측</text>
+<text x="110.0" y="218.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">5회차</text>
+<rect x="125.0" y="198.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="168.0" y="217.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="217.0" y="198.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="260.0" y="217.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="309.0" y="198.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="352.0" y="217.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="401.0" y="198.0" width="86.0" height="28.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.4"/>
+<text x="444.0" y="217.0" font-size="12.5" fill="#1e293b" text-anchor="middle">학습</text>
+<rect x="493.0" y="198.0" width="86.0" height="28.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+<text x="536.0" y="217.0" font-size="12.5" fill="#1e293b" text-anchor="middle" font-weight="700">평가</text>
+<text x="600.0" y="218.0" font-size="12.5" fill="#64748b" text-anchor="start">22개 예측</text>
+<text x="168.0" y="54.0" font-size="12" fill="#64748b" text-anchor="middle">A 22개</text>
+<text x="260.0" y="54.0" font-size="12" fill="#64748b" text-anchor="middle">B 22개</text>
+<text x="352.0" y="54.0" font-size="12" fill="#64748b" text-anchor="middle">C 22개</text>
+<text x="444.0" y="54.0" font-size="12" fill="#64748b" text-anchor="middle">D 22개</text>
+<text x="536.0" y="54.0" font-size="12" fill="#64748b" text-anchor="middle">E 22개</text>
+<text x="350.0" y="256.0" font-size="12.5" fill="#64748b" text-anchor="middle">다섯 번의 예측을 합치면 110개가 한 번씩 평가된다 → 정확도 하나</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 250" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="250" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">1 ms 마다 보내려면 메시지 하나가 1 ms 안에 나가야 한다 (115,200 bps)</text>
+<text x="180.0" y="65.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">ASCII 3축</text>
+<text x="180.0" y="81.0" font-size="12" fill="#64748b" text-anchor="end">22 바이트</text>
+<rect x="190.0" y="50.0" width="420.1" height="34.0" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="600.1" y="72.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">1.910 ms</text>
+<text x="180.0" y="113.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">Binary + 번호</text>
+<text x="180.0" y="129.0" font-size="12" fill="#64748b" text-anchor="end">10 바이트</text>
+<rect x="190.0" y="98.0" width="191.0" height="34.0" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="371.0" y="120.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">0.868 ms</text>
+<text x="180.0" y="161.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">Binary</text>
+<text x="180.0" y="177.0" font-size="12" fill="#64748b" text-anchor="end">8 바이트</text>
+<rect x="190.0" y="146.0" width="152.8" height="34.0" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="332.8" y="168.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">0.694 ms</text>
+<line x1="410.0" y1="42.0" x2="410.0" y2="202.0" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,4"/>
+<text x="410.0" y="220.0" font-size="13" fill="#d97706" text-anchor="middle" font-weight="700">한도 1 ms</text>
+<text x="350.0" y="242.0" font-size="12.5" fill="#64748b" text-anchor="middle">전송 시간 = 바이트 수 × 10 ÷ 115,200</text>
+</svg>

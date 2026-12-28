@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240" width="700" font-family="IBM Plex Sans KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif"><defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker></defs><rect width="700" height="240" fill="#fff"/>
+<text x="350.0" y="24.0" font-size="14.5" fill="#1e293b" text-anchor="middle" font-weight="700">5초 원본 250행 → 앞 50행 버리기 → 4초 하나 또는 2초 둘</text>
+<text x="100.0" y="76.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">원본</text>
+<rect x="110.0" y="52.0" width="560.0" height="38.0" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+<text x="390.0" y="76.0" font-size="12.5" fill="#1e293b" text-anchor="middle">250행 × 6축</text>
+<text x="100.0" y="126.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">4초 구간</text>
+<rect x="110.0" y="102.0" width="112.0" height="38.0" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="166.0" y="126.0" font-size="12.5" fill="#64748b" text-anchor="middle">버림 50행</text>
+<rect x="222.0" y="102.0" width="448.0" height="38.0" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+<text x="446.0" y="126.0" font-size="12.5" fill="#1e293b" text-anchor="middle">200행 → 특성 1줄</text>
+<text x="100.0" y="176.0" font-size="13" fill="#1e293b" text-anchor="end" font-weight="700">2초 구간</text>
+<rect x="110.0" y="152.0" width="112.0" height="38.0" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="166.0" y="176.0" font-size="12.5" fill="#64748b" text-anchor="middle">버림 50행</text>
+<rect x="222.0" y="152.0" width="224.0" height="38.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="334.0" y="176.0" font-size="12.5" fill="#1e293b" text-anchor="middle">100행 → 1줄</text>
+<rect x="446.0" y="152.0" width="224.0" height="38.0" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+<text x="558.0" y="176.0" font-size="12.5" fill="#1e293b" text-anchor="middle">100행 → 1줄</text>
+<text x="110.0" y="212.0" font-size="12" fill="#64748b" text-anchor="middle">0초</text>
+<text x="222.0" y="212.0" font-size="12" fill="#64748b" text-anchor="middle">1초</text>
+<text x="334.0" y="212.0" font-size="12" fill="#64748b" text-anchor="middle">2초</text>
+<text x="446.0" y="212.0" font-size="12" fill="#64748b" text-anchor="middle">3초</text>
+<text x="558.0" y="212.0" font-size="12" fill="#64748b" text-anchor="middle">4초</text>
+<text x="670.0" y="212.0" font-size="12" fill="#64748b" text-anchor="middle">5초</text>
+<text x="350.0" y="234.0" font-size="12.5" fill="#64748b" text-anchor="middle">앞 1초는 막 움직이기 시작한 순간이라 그 동작답지 않다</text>
+</svg>
